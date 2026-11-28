@@ -4,6 +4,12 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+### Changed
+
+- One way of updating for every installation (the archives, npm and Homebrew): `mutation` keeps verified releases in your own folder of versions and runs the newest, and never writes the files your installer put in place. It looks for a release about every 6 hours, takes one 6 hours after it is published, and never updates in CI or where an administrator turned updates off for the machine. A version from the folder never runs as root or from a folder another account can write ([installation](docs/installation.md#updates)).
+- The npm launcher only starts its own platform package's binary, and installs nothing.
+- Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
+
 ## [0.0.2] - 2026-11-27
 
 The first release.
@@ -15,7 +21,7 @@ The first release.
 - `mutation completions` for bash, zsh, fish, PowerShell and elvish.
 - `mutation debug index`, `debug shares` and `debug detect`: measurements, unstable across releases.
 - Exit codes 0 to 5 and 130, and errors as `mutation: <message> (<code>)` on stderr, or one `mutation-error/1` JSON line under a machine format.
-- `mutation --version --format json` with the build's target, commit and date.
+- `mutation --version --format json` with the build's target and date.
 - The `mutation` agent skill (`skills/mutation`, the Agent Skills format) with its manifests for Claude Code (`.claude-plugin/marketplace.json`), Codex (`.agents/plugins/marketplace.json`) and Agent Plugins (`plugin.json`: Kiro powers and others); `npx skills add mutationhq/cli` installs it for any agent.
 - Builds for macOS ARM64, Linux x64 and ARM64 (static, any distribution: glibc and musl alike), and Windows x64, published to npm as `@mutationhq/cli` and to Homebrew as `mutationhq/tap/mutation`.
 
