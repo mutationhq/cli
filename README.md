@@ -60,7 +60,7 @@ mutation verify                          # your uncommitted changes against HEAD
 
 Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64). Use the `@mutationhq/cli` package, not the unscoped `mutation` one.
 
-**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked at most once a day and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends, before that version ships.
+**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends, before that version ships.
 
 > [!TIP]
 > **Prefer it hosted?** [Mutation](https://mutation.sh) runs the same verification as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.

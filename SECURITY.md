@@ -1,6 +1,6 @@
 # Security policy
 
-Version 1.2, effective 2026-11-24. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
+Version 1.3, effective 2026-11-28. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
 
 ## Report a vulnerability
 
@@ -49,6 +49,10 @@ sha256sum --check --ignore-missing SHA256SUMS    # macOS: shasum -a 256 --check 
 ```
 
 The fingerprint of `cosign.pub` is also published at https://mutation.sh/security, so you can check the key independently of this repository. [Verifying releases](docs/verifying-releases.md) has every step. A file that fails any of them may have been tampered with: do not run it, and report it to support@mutation.sh. Whether you check is your decision; for business use, the risk of not checking is yours (section 8.4 of the licence).
+
+## Updates and the release key
+
+`mutation` [updates itself](docs/installation.md#updates) the same way however you installed it: it downloads a newer release from this repository's GitHub Releases, checks the signature of `SHA256SUMS` against the release key built into it and the archive against its line, and runs that release from your own folder of versions in place of the binary you installed. So if you installed with npm or Homebrew, you trust Mutation's release key (`cosign.pub`) as well as your package manager's own checks: a release signed with that key runs on your machine without your package manager seeing it. A version is bound to the key that verified it: after Mutation changes its key, no version an earlier key verified runs. To keep to your package manager alone, set `MUT_UPDATE=off` in your environment, which holds from a command's very start, or `update: off` in your `config.yml`, which holds from the command after the one that first reads it; an administrator can turn updates off for a whole machine with the file named in [installation](docs/installation.md#updates). No version from that folder runs as root, with rights it was not started with, or in CI.
 
 ## Compromise of a release or channel
 

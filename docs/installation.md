@@ -53,25 +53,30 @@ A copy fetched through a registry mirror, your organization's npm proxy, a CDN s
 
 ## Archives
 
-Each [GitHub Release](https://github.com/mutationhq/cli/releases) carries one archive per platform: `mutation-<version>-macos-arm64.tar.gz`, `mutation-<version>-linux-x64.tar.gz`, `mutation-<version>-linux-arm64.tar.gz` and `mutation-<version>-windows-x64.zip`. Each holds, at its root, the binary, `mut` (a symbolic link to it; on Windows `mut.exe`, a copy), `LICENSE-BINARY` (its licence), `THIRD-PARTY-NOTICES`, `README.md` and `LICENSE` (the MIT licence of that README). Check the archive before you unpack it ([verifying releases](verifying-releases.md)), then put the folder on your `PATH`, keeping its files together so that `mutation` can [update](#updates) itself there.
+Each [GitHub Release](https://github.com/mutationhq/cli/releases) carries one archive per platform: `mutation-<version>-macos-arm64.tar.gz`, `mutation-<version>-linux-x64.tar.gz`, `mutation-<version>-linux-arm64.tar.gz` and `mutation-<version>-windows-x64.zip`. Each holds, at its root, the binary, `mut` (a symbolic link to it; on Windows `mut.exe`, a copy), `LICENSE-BINARY` (its licence), `THIRD-PARTY-NOTICES`, `README.md` and `LICENSE` (the MIT licence of that README). Check the archive before you unpack it ([verifying releases](verifying-releases.md)), then put the folder on your `PATH`; `mutation` [updates](#updates) itself without changing it.
 
 ## Updates
 
-`mutation` looks for a newer release once a day, in the same place it was installed from, and, by default, installs it in the background, so the next start runs it. It never takes a release published less than 24 hours earlier, a pre-release, or a version older than the one it runs. A command never waits for it, but for the one start after a release that installs it through npm (below). A command's own output and exit code never depend on it, while the npm launcher may print an update's notice on stderr.
+`mutation` updates itself the same way however you installed it, and never writes the files your installer put in place. About every 6 hours it looks for a newer release on this repository's [GitHub Releases](https://github.com/mutationhq/cli/releases) and, by default, downloads it in the background, checks it ([verifying releases](verifying-releases.md#what-mutation-checks-when-it-updates-itself)) and keeps it in the folder of versions of its own folder:
 
-| Installed with | What happens |
+| System | Its folder |
 | --- | --- |
-| `npm install --global` | `npm install --global --prefix <the same prefix> @mutationhq/cli@<version>`, never with `sudo`, run by the `mutation` launcher before it starts the binary on the next start: Windows cannot replace a program while it runs, and one way serves every system. That start waits for npm, once a release. npm of a distribution's own layout (such as `/usr/share/nodejs`) is not used: there the launcher prints the command to run, and `update: notify` keeps to a daily notice |
-| pnpm, Bun or Yarn, globally | A notice with that manager's command |
-| Homebrew | The tap `mutationhq/tap` refreshed alone (`brew update-reset` of its repository), then `brew upgrade mutationhq/tap/mutation`, run in the background by the Homebrew that installed it, only when the tap holds that release; no other tap or formula is touched. Homebrew keeps managing the files |
-| An archive, unpacked in place | The new archive is downloaded, its signed `SHA256SUMS` and its checksum verified ([verifying releases](verifying-releases.md)), and the binary replaced. Keep `LICENSE-BINARY` beside the binary: a binary copied away from it is never replaced, only told of new versions |
-| `npx`, or a project's dependency | Nothing: npx and your lockfile choose the version |
+| macOS | `~/Library/Application Support/mutation` |
+| Linux | `$XDG_DATA_HOME/mutation` where `XDG_DATA_HOME` is an absolute path, or `~/.local/share/mutation` |
+| Windows | `mutation` in your local application data folder (`%LOCALAPPDATA%`) |
 
-Where `mutation` cannot write its own folder, or an update fails, it tells you instead, once a day, on stderr when stderr is a terminal, with the command to run; the npm launcher tells of an install that failed at the start that tried it.
+From then on, the `mutation` you installed starts the newest version there in its place, at once (on Windows as a child whose exit code it passes on). It never takes a release published less than 6 hours earlier, a pre-release, or a version older than the one it runs. When npm, Homebrew or a new archive installs a version at least as new, that one runs, and the older ones in the folder are removed. A command never waits for the download, and its own output and exit code never depend on it.
 
-**In CI nothing of this runs**, not even the check: the version a pipeline installed is the one it runs. CI is recognized by `CI` and the variables each CI service sets (GitHub Actions, GitLab, Jenkins, Azure Pipelines, CircleCI, Buildkite and about 50 more, the list of [ci-info](https://github.com/watson/ci-info)). A pipeline that sets none of them should set `CI=true`, or `MUT_UPDATE=off`.
+It runs none of this, and starts no version of the folder, when:
 
-To turn updates off: `update: off` in your `config.yml` ([configuration](configuration.md)), `MUT_UPDATE=off`, or `NO_UPDATE_NOTIFIER=1`; `update: notify` keeps the notices without installing. The checks need `curl`, which macOS, Windows 10 and later and Linux distributions include. What they send is in the [privacy notice](privacy.md). Their state is a small file in your cache folder: `~/Library/Caches/mutation` on macOS, `$XDG_CACHE_HOME/mutation` or `~/.cache/mutation` on Linux, `%LOCALAPPDATA%\mutation` on Windows.
+- it runs **in CI**, recognized by `CI=true` and the variables each CI service sets (GitHub Actions, GitLab CI, Azure Pipelines, Jenkins, CircleCI, Buildkite and about twenty more, the list of the crate [is_ci](https://github.com/zkat/is_ci)). A pipeline that sets none of them should set `CI=true`, or `MUT_UPDATE=off`;
+- it runs **as root** or with rights it was not started with (`sudo`, setuid or setgid; on Windows, an elevated prompt): the installed binary runs;
+- an **administrator** turned updates off for the machine with a file, of any content, at `/etc/mutation/update-off` (Linux), `/Library/Preferences/mutation/update-off` (macOS) or `C:\Program Files\mutation\update-off` (Windows; the Program Files folder of the system, wherever it is). No user setting overrides it;
+- it was installed **with npx or as a project's dependency**: npx and your lockfile choose the version.
+
+A version in the folder runs only while that folder and the folders above it belong to you (or to root) and no other account can write them, as ssh requires of a key file, and only when the release key built into the binary you run verified it; otherwise the installed binary runs. Where a release is refused (it does not verify, or its binary does not answer as that version), `mutation` tells you once a day on stderr, when stderr is a terminal; it tries again 6 hours later, as it does after a network failure, which it does not tell. Where a downloaded version does not start (a `noexec` mount, an application control policy, an antivirus), the installed binary runs the command and says so once a day.
+
+To turn updates off: `update: off` in your `config.yml` ([configuration](configuration.md)). The command that reads it first may still run a version of the folder; from then on none runs, whatever the command, and the folder's versions are removed. `MUT_UPDATE=off` (or `NO_UPDATE_NOTIFIER=1`, when `MUT_UPDATE` is not set) turns updates off for the command it is set for, from its very start: use it when no downloaded version may run even once. `update: notify` tells you of a new release once a day without downloading it. What the checks send is in the [privacy notice](privacy.md). Their state is a small file in the same folder.
 
 ## Shell completions
 
@@ -87,4 +92,4 @@ npm uninstall --global @mutationhq/cli
 brew uninstall mutationhq/tap/mutation
 ```
 
-Mutation keeps its data in each repository's `.mutation/` folder, its settings in the user's `config.yml` ([configuration](configuration.md)) and the state of its updates in the cache folder named under [updates](#updates); remove them by hand if you want them gone.
+Mutation keeps its data in each repository's `.mutation/` folder, its settings in the user's `config.yml` ([configuration](configuration.md)) and its updates (the versions it downloaded and their state) in its folder named under [updates](#updates); remove them by hand if you want them gone.

@@ -40,7 +40,7 @@ By default, `verify` reads the settings at the **base** of the change (marked `l
 | `color` | `MUT_COLOR` | `auto` | `auto`, `always` or `never` |
 | `data` | `MUT_DATA` | the repository's `.mutation/data.mt` | The data file |
 | `spill` | `MUT_SPILL` | the system's temporary folder | Where work past memory's share is written |
-| `update` | `MUT_UPDATE` | `auto` | `auto` installs a newer release in the background a day after it was published, `notify` tells of it on stderr once a day, `off` does neither ([updates](installation.md#updates)) |
+| `update` | `MUT_UPDATE` | `auto` | `auto` downloads a newer release in the background 6 hours after it was published and runs it from then on, `notify` tells of it on stderr once a day, `off` does neither and, from the command after the one that reads it, runs the binary you installed; `MUT_UPDATE=off` holds from its command's start ([updates](installation.md#updates)) |
 | | `MUT_CONFIG` | | A settings file read over the user's; it must exist |
 
 The user's file:
@@ -63,7 +63,7 @@ Each layer overrides the one before it:
 
 Any other variable starting with `MUT_` is refused with exit 2 (`config`), naming the allowed ones, so a misspelled variable does not pass unnoticed. `mutation config show` prints each value with where it came from.
 
-`NO_UPDATE_NOTIFIER`, set to anything, means `update: off`, as it does for the many npm programs that honour it; `MUT_UPDATE` wins over it. A repository's `mutation.yml` cannot set `update`.
+`NO_UPDATE_NOTIFIER`, set and not empty, means `update: off`, as it does for the many npm programs that honour it; `MUT_UPDATE` wins over it. A repository's `mutation.yml` cannot set `update`.
 
 ```yaml
 # config.yml
