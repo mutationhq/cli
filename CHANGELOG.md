@@ -9,6 +9,12 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - One way of updating for every installation (the archives, npm and Homebrew): `mutation` keeps verified releases in your own folder of versions and runs the newest, and never writes the files your installer put in place. It looks for a release about every 6 hours, takes one 6 hours after it is published, and never updates in CI or where an administrator turned updates off for the machine. A version from the folder never runs as root or from a folder another account can write ([installation](docs/installation.md#updates)).
 - The npm launcher only starts its own platform package's binary, and installs nothing.
 - Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
+- An update takes the version, the archive's name and its checksum from the signed `SHA256SUMS` alone, and downloads each file by the id of the very upload whose time it waited for. A downloaded version is checked again whenever its file has changed since its last check. `update: off` in `config.yml` is recorded by every command that reads it, `mutation --version` among them. CI is also recognized on Jenkins without a configured URL, TeamCity, Bitbucket Pipelines and other services. The administrator's file counts as absent only where root owns the folders above it.
+- The npm launcher runs its platform package only at the exact version it declares, and under Yarn Plug'n'Play only the dependency Yarn gives it; it waits for the binary on Ctrl+Break on Windows.
+
+### Legal
+
+- The security policy 1.4 (effective 2026-11-29): check the release key's fingerprint against mutation.sh/security before using it, and what happens to installed versions when the release key changes or is compromised. The privacy notice 1.5 (effective 2026-11-29): the update's downloads from GitHub's API and storage, the certificate checks of Windows and macOS, and a proxy you set.
 
 ## [0.0.2] - 2026-11-27
 

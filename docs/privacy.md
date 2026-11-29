@@ -1,6 +1,6 @@
 # Privacy notice: the `mutation` CLI
 
-Version 1.4, effective 2026-11-28. Applies to `mutation` 0.1.0 and later until a new version of this notice replaces it. This is the Privacy Notice that the [Mutation CLI License](../LICENSE-BINARY) (section 7) refers to; capitalized terms (Software, Telemetry, Official Channels) mean what the licence defines.
+Version 1.5, effective 2026-11-29. Applies to `mutation` 0.1.0 and later until a new version of this notice replaces it. This is the Privacy Notice that the [Mutation CLI License](../LICENSE-BINARY) (section 7) refers to; capitalized terms (Software, Telemetry, Official Channels) mean what the licence defines.
 
 ## Who we are
 
@@ -14,10 +14,11 @@ Mutation.sh ("Mutation") is responsible for the processing this notice describes
 
 | Versions | Network feature | What is sent | To whom | Why | How to turn it off |
 | --- | --- | --- | --- | --- | --- |
-| 0.1.0 and later, until a row below says otherwise | Update check: at most once in 6 hours, never in CI | An HTTPS GET of the latest release's details from GitHub's API (`api.github.com`), with the User-Agent `mutation/<version>`. Nothing else: no identifier, no path, nothing of your repositories | GitHub, Inc., under its own privacy statement; it receives your IP address with the connection | To tell you of, or download, a newer release | `update: off` in `config.yml`, `MUT_UPDATE=off` or `NO_UPDATE_NOTIFIER=1` ([installation](installation.md#updates)) |
-| 0.1.0 and later, until a row below says otherwise | Automatic update (`update: auto`, the default), however `mutation` was installed | The update check's GET once more, then HTTPS GETs of the release's `SHA256SUMS`, its signature and the archive for your platform from `github.com`, which redirects to GitHub's storage, with the User-Agent `mutation/<version>` | GitHub, Inc., as above | To download the newer release into your folder of versions | `update: notify` or `update: off`, or the controls above |
+| 0.1.0 and later, until a row below says otherwise | Update check: when you run a command and the last check began 6 hours ago or more, never in CI | An HTTPS GET of the latest release's details from GitHub's API (`api.github.com`), with the User-Agent `mutation/<version>`. Nothing else: no identifier, no path, nothing of your repositories | GitHub, Inc., under its own privacy statement; it receives your IP address with the connection | To tell you of, or download, a newer release | `update: off` in `config.yml`, `MUT_UPDATE=off` or `NO_UPDATE_NOTIFIER=1` ([installation](installation.md#updates)) |
+| 0.1.0 and later, until a row below says otherwise | Automatic update (`update: auto`, the default), however `mutation` was installed | The update check's GET once more, then HTTPS GETs of the release's `SHA256SUMS`, its signature and the archive for your platform from GitHub's API (`api.github.com`), which redirects to GitHub's storage (`objects.githubusercontent.com`, `release-assets.githubusercontent.com`), with the User-Agent `mutation/<version>` | GitHub, Inc., as above | To download the newer release into your folder of versions | `update: notify` or `update: off`, or the controls above |
+| 0.1.0 and later, until a row below says otherwise | The system's check of GitHub's certificate during the requests above, on Windows and macOS | On Windows, and on macOS where the system decides to, the operating system's certificate verifier may ask the certificate authority that issued GitHub's certificate (at the addresses that certificate names) whether it was revoked, or for an intermediate certificate: the certificate's identifiers, nothing of yours. On Linux nothing is fetched for this | That certificate authority, under its own privacy statement; it receives your IP address with the connection | To check that the server is GitHub's | The controls above, which stop the requests themselves |
 
-A version sends nothing that this table does not list for it. Each later version that adds a network feature, or Telemetry, adds a row here, and updates this notice, before it is released.
+If you set a proxy (`HTTPS_PROXY` or `ALL_PROXY`), each of these requests passes through it, and its operator processes them under its own terms. A version sends nothing that this table does not list for it. Each later version that adds a network feature, or Telemetry, adds a row here, and updates this notice, before it is released.
 
 ## Usage data (Telemetry)
 

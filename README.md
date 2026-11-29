@@ -60,7 +60,7 @@ mutation verify                          # your uncommitted changes against HEAD
 
 Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64). Use the `@mutationhq/cli` package, not the unscoped `mutation` one.
 
-**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends, before that version ships.
+**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours while you use it and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends, before that version ships.
 
 > [!TIP]
 > **Prefer it hosted?** [Mutation](https://mutation.sh) runs the same verification as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.
@@ -254,7 +254,7 @@ sha256sum --check --ignore-missing SHA256SUMS          # macOS: shasum -a 256 --
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
 ```
 
-`cosign.pub` is in this repository's root, and its fingerprint is published at [mutation.sh/security](https://mutation.sh/security). The rest is in [verifying releases](docs/verifying-releases.md).
+`cosign.pub` is in this repository's root. Before you trust it, check its fingerprint (`shasum -a 256 cosign.pub`) against the one published at [mutation.sh/security](https://mutation.sh/security): a key taken from the channel it verifies proves nothing. The rest is in [verifying releases](docs/verifying-releases.md).
 
 </details>
 

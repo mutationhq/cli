@@ -17,6 +17,25 @@ The provenance is self-attested (SLSA Build L1): releases are built on Mutation'
 
 Beyond these files, the macOS binary is signed with an Apple Developer ID and notarized. The Windows binary carries no Authenticode signature yet: `SHA256SUMS` and its cosign signature are what vouch for it.
 
+## Check the release key first
+
+`cosign.pub` comes from this repository, the same channel as the files it verifies: whoever could replace a release could replace the key beside it, and the signature would still verify. Before you use the key, compare its fingerprint, the SHA-256 of the file, with the one published at https://mutation.sh/security, which is served from Mutation's own site and not from GitHub:
+
+```sh
+# Linux
+sha256sum cosign.pub
+
+# macOS
+shasum -a 256 cosign.pub
+```
+
+```powershell
+# Windows (PowerShell)
+(Get-FileHash .\cosign.pub -Algorithm SHA256).Hash.ToLower()
+```
+
+That page lists each release key Mutation has used, with its fingerprint and the releases it signed, so the key of an older release is checked the same way, with `cosign.pub` taken at that release's tag. A fingerprint that differs, or a key the page does not list, means the key is not Mutation's: stop, and report it to support@mutation.sh.
+
 ## Check an archive's checksum
 
 Download the archive and `SHA256SUMS` into one folder, then:
@@ -36,7 +55,7 @@ shasum -a 256 --check --ignore-missing SHA256SUMS
 
 ## Check the signature of `SHA256SUMS`
 
-With [cosign](https://github.com/sigstore/cosign) and `cosign.pub` from this repository, at the release's tag. Its fingerprint is also published at https://mutation.sh/security, so you can check the key independently of this repository:
+With [cosign](https://github.com/sigstore/cosign) and `cosign.pub` from this repository, at the release's tag, once its fingerprint matched ([above](#check-the-release-key-first)):
 
 ```sh
 cosign verify-blob \
@@ -70,7 +89,7 @@ The npm packages and the Homebrew formula install the same binaries as the archi
 
 ## What `mutation` checks when it updates itself
 
-When `mutation` [updates itself](installation.md#updates), whichever way you installed it, it makes the first two checks above itself before it keeps a release: the signature of `SHA256SUMS` against the release key built into it (the key of `cosign.pub`), then the archive's SHA-256 against its one line, whose file name carries the version. The binary must then answer `--version` with that version. It does not consult the transparency log. A release that fails a check is not kept, and `mutation` tells you so. The first time it starts a kept version, it checks that binary's SHA-256 once more.
+When `mutation` [updates itself](installation.md#updates), whichever way you installed it, it makes the checks above itself before it keeps a release, with the release key built into it in place of `cosign.pub`, so its key needs no fingerprint: the signature of `SHA256SUMS`, then the one line of `SHA256SUMS` that names the archive for your platform, which alone gives the version, the archive's name and its SHA-256; the archive must match it. The binary must then answer `--version` with that version. It does not consult the transparency log. A release that fails a check is not kept, and `mutation` tells you so. The first time it starts a kept version, and again whenever that file has changed since, it checks the binary's SHA-256 once more.
 
 ## Whether to check
 
