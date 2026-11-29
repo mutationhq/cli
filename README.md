@@ -249,12 +249,20 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 <details>
 <summary>Check a download before you run it</summary>
 
+First check the key: `cosign.pub` is in this repository's root, the same channel as the release, so compare its fingerprint with the one published at [mutation.sh/security](https://mutation.sh/security) and go on only if they match:
+
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS          # macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
-cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
+shasum -a 256 cosign.pub                               # Linux: sha256sum cosign.pub
 ```
 
-`cosign.pub` is in this repository's root. Before you trust it, check its fingerprint (`shasum -a 256 cosign.pub`) against the one published at [mutation.sh/security](https://mutation.sh/security): a key taken from the channel it verifies proves nothing. The rest is in [verifying releases](docs/verifying-releases.md).
+Then:
+
+```sh
+cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS          # macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
+```
+
+The rest is in [verifying releases](docs/verifying-releases.md).
 
 </details>
 
