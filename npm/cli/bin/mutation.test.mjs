@@ -28,7 +28,11 @@ const scratch = () => {
 const removeAll = () => {
   for (const folder of made) rmSync(folder, { recursive: true, force: true });
 };
-const leftover = (folders) => folders.filter((folder) => existsSync(folder));
+// The folders of `folders` still there once `remove` ran: the check that no test leaves its folder.
+const leftover = (remove, folders) => {
+  remove();
+  return folders.filter((folder) => existsSync(folder));
+};
 process.on("exit", removeAll);
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
@@ -36,19 +40,12 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
     process.kill(process.pid, signal);
   });
 }
-after(() => {
-  removeAll();
-  assert.deepEqual(leftover(made), [], "a test's folder left behind");
-});
+after(() => assert.deepEqual(leftover(removeAll, made), [], "a test's folder left behind"));
 
-test("planted: a folder left behind is found", () => {
-  const folder = mkdtempSync(join(tmpdir(), "mutation-launcher-planted-"));
-  try {
-    assert.deepEqual(leftover([folder]), [folder]);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
-  assert.deepEqual(leftover([folder]), []);
+test("planted: a world's folder that the removal skips is found", () => {
+  const folder = scratch();
+  assert.deepEqual(leftover(() => {}, [folder]), [folder]);
+  assert.deepEqual(leftover(removeAll, [folder]), []);
 });
 
 // `text` with each pair of `edits` replaced, each found exactly once.
