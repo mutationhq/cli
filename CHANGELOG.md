@@ -11,11 +11,11 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
 - An update takes the version, the archive's name and its checksum from the signed `SHA256SUMS` alone, and downloads each file by the id of the very upload whose time it waited for. A downloaded version's SHA-256 is checked again whenever its file's size, times or (on Linux and macOS) inode have changed since its last check. `update: off` in `config.yml` is recorded by every command that reads it, `mutation --version` among them. CI is also recognized on Jenkins without a configured URL, TeamCity, Bitbucket Pipelines and other services. The administrator's file counts as absent only where root owns the folders above it.
 - The npm launcher runs its platform package only at the exact version it declares, and under Yarn Plug'n'Play only the dependency Yarn gives it; it waits for the binary on Ctrl+Break on Windows.
-- An installation in Yarn's global folder, or in a pnpm or Bun folder without the command they link, no longer updates itself: only npm's global prefix and pnpm's and Bun's global folders are recognized as the user's.
+- Installations by pnpm, Yarn or Bun, global ones included, never update themselves: their package manager chooses the version. Of the installs under `node_modules`, only npm's global install updates itself.
 
 ### Legal
 
-- The security policy 1.4 (effective 2026-11-29): check the release key's fingerprint against mutation.sh/security before using it, and what happens to installed versions when the release key changes or is compromised. The privacy notice 1.5 (effective 2026-11-29): the update's downloads from GitHub's API and storage, the certificate checks of Windows and macOS, and a proxy you set.
+- The security policy 1.4 (effective 2026-11-29): check the release key's fingerprint against [mutation.sh/content/security](https://mutation.sh/content/security#release-key) before using it, and what happens to installed versions when the release key changes or is compromised. The privacy notice 1.5 (effective 2026-11-29): the update's downloads from GitHub's API and storage, the certificate checks of Windows and macOS, and a proxy you set.
 
 ## [0.0.2] - 2026-11-27
 

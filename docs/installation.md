@@ -31,7 +31,7 @@ mutation --version
 
 npm installs `@mutationhq/cli` and, through its optional dependencies, only the one platform package that matches your system. No install script runs. If your package manager skips optional dependencies (`--omit=optional`, `--no-optional`), `mutation` cannot find its binary and says so; install again with optional dependencies included.
 
-pnpm and Yarn work the same way: `pnpm add --global @mutationhq/cli`, or add `@mutationhq/cli` as a dev dependency of a project and run it with `pnpm exec mutation`.
+pnpm, Yarn and Bun install it the same way (`pnpm add --global @mutationhq/cli`, or `@mutationhq/cli` as a dev dependency of a project run with `pnpm exec mutation`), but such an installation never [updates itself](#updates): your package manager chooses its version. Only npm's global install updates itself.
 
 ## npx
 
@@ -72,7 +72,7 @@ It runs none of this, and starts no version of the folder, when:
 - it runs **in CI**, recognized by `CI=true` and the variables each CI service sets (GitHub Actions, GitLab CI, Azure Pipelines, Jenkins, TeamCity, Bitbucket Pipelines, CircleCI, Buildkite and about thirty more: the list of the crate [is_ci](https://github.com/zkat/is_ci) and the services it misses). A pipeline that sets none of them should set `CI=true`, or `MUT_UPDATE=off`;
 - it runs **as root** or with rights it was not started with (`sudo`, setuid or setgid; on Windows, an elevated prompt): the installed binary runs;
 - an **administrator** turned updates off for the machine with a file, of any content, at `/etc/mutation/update-off` (Linux), `/Library/Preferences/mutation/update-off` (macOS) or `C:\Program Files\mutation\update-off` (Windows; the Program Files folder of the system, wherever it is). No user setting overrides it, and it is read again before each step of an update already under way. On Linux and macOS the file's absence counts only where the folders above it belong to root and no other account can write them: give the `mutation` folder to root, mode `755`, or updates stay off. On Windows the Program Files folder's own permissions keep it an administrator's;
-- it was installed **with npx, `pnpm dlx` or as a project's dependency**, or in a package manager's folder it does not recognize as global (Yarn's global folder among them): npx, your lockfile or your package manager choose the version. It recognizes npm's global prefix, and pnpm's and Bun's global folders by the command they link.
+- it was installed **by a package manager other than npm's global install**: with npx or `pnpm dlx`, as a project's dependency, or globally by pnpm, Yarn or Bun. npx, your lockfile or your package manager choose the version; update it there. Of the installs under `node_modules`, only npm's global prefix, recognized by the command npm links there, updates itself.
 
 A version in the folder runs only while that folder and the folders above it belong to you (or to root) and no other account can write them, as ssh requires of a key file, and only when the release key built into the binary you run verified it; otherwise the installed binary runs. Where a release is refused (it does not verify, or its binary does not answer as that version), `mutation` tells you once a day on stderr, when stderr is a terminal; it tries again 6 hours later, as it does after a network failure, which it does not tell. Where a downloaded version does not start (a `noexec` mount, an application control policy, an antivirus), the installed binary runs the command and says so once a day.
 

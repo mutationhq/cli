@@ -249,7 +249,7 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 <details>
 <summary>Check a download before you run it</summary>
 
-First check the key: `cosign.pub` is in this repository's root, the same channel as the release, so compare its fingerprint with the one published at [mutation.sh/security](https://mutation.sh/security) and go on only if they match:
+First check the key: `cosign.pub` is in this repository's root, the same channel as the release, so compare its fingerprint with the one published at [mutation.sh/content/security](https://mutation.sh/content/security#release-key) and go on only if they match:
 
 ```sh
 shasum -a 256 cosign.pub                               # Linux: sha256sum cosign.pub

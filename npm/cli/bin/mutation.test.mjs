@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { constants, copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
@@ -16,15 +16,39 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sources = { launcher: readFileSync(join(here, "mutation.mjs"), "utf8"), layout: readFileSync(join(here, "layout.mjs"), "utf8") };
-// Each world's folder, removed once the tests end: each holds a copy of Node.
+// Each world's folder, removed when the tests end, passed or failed, and when the run is interrupted: each
+// holds a copy of Node, and folders left behind once filled the disk. `leftover` is the check that none
+// stays, planted below.
 const made = [];
 const scratch = () => {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), "mutation-launcher-")));
   made.push(folder);
   return folder;
 };
-after(() => {
+const removeAll = () => {
   for (const folder of made) rmSync(folder, { recursive: true, force: true });
+};
+const leftover = (folders) => folders.filter((folder) => existsSync(folder));
+process.on("exit", removeAll);
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.once(signal, () => {
+    removeAll();
+    process.kill(process.pid, signal);
+  });
+}
+after(() => {
+  removeAll();
+  assert.deepEqual(leftover(made), [], "a test's folder left behind");
+});
+
+test("planted: a folder left behind is found", () => {
+  const folder = mkdtempSync(join(tmpdir(), "mutation-launcher-planted-"));
+  try {
+    assert.deepEqual(leftover([folder]), [folder]);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  assert.deepEqual(leftover([folder]), []);
 });
 
 // `text` with each pair of `edits` replaced, each found exactly once.

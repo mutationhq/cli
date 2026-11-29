@@ -19,7 +19,7 @@ Beyond these files, the macOS binary is signed with an Apple Developer ID and no
 
 ## Check the release key first
 
-`cosign.pub` comes from this repository, the same channel as the files it verifies: whoever could replace a release could replace the key beside it, and the signature would still verify. Before you use the key, compare its fingerprint, the SHA-256 of the file, with the one published at https://mutation.sh/security, which is served from Mutation's own site and not from GitHub:
+`cosign.pub` comes from this repository, the same channel as the files it verifies: whoever could replace a release could replace the key beside it, and the signature would still verify. Before you use the key, compare its fingerprint, the SHA-256 of the file, with the one published at https://mutation.sh/content/security#release-key, which is served from Mutation's own site and not from GitHub:
 
 ```sh
 # Linux

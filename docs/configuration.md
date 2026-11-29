@@ -40,7 +40,7 @@ By default, `verify` reads the settings at the **base** of the change (marked `l
 | `color` | `MUT_COLOR` | `auto` | `auto`, `always` or `never` |
 | `data` | `MUT_DATA` | the repository's `.mutation/data.mt` | The data file |
 | `spill` | `MUT_SPILL` | the system's temporary folder | Where work past memory's share is written |
-| `update` | `MUT_UPDATE` | `auto` | `auto` downloads a newer release in the background, 6 hours after it and its files were published at the earliest (it checks about every 6 hours while you run commands, [which ones](installation.md#updates)), and runs it from then on; `notify` tells of it on stderr once a day; `off` does neither and, from the command after the first that reads it (any command but `--help`), runs the binary you installed; `MUT_UPDATE=off` holds from its command's start ([updates](installation.md#updates)) |
+| `update` | `MUT_UPDATE` | `auto` | Where the installation updates itself (an archive, Homebrew or npm's global install; never one by npx, pnpm, Yarn, Bun or a project, [which](installation.md#updates)), `auto` downloads a newer release in the background, 6 hours after it and its files were published at the earliest (it checks about every 6 hours while you run commands, [which ones](installation.md#updates)), and runs it from then on; `notify` tells of it on stderr once a day; `off` does neither and, from the command after the first that reads it (any command but `--help`), runs the binary you installed; `MUT_UPDATE=off` holds from its command's start ([updates](installation.md#updates)) |
 | | `MUT_CONFIG` | | A settings file read over the user's; it must exist |
 
 The user's file:

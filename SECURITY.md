@@ -43,7 +43,7 @@ Mutation never asks you to install it from anywhere else: not from a link in an 
 
 Each release carries a `SHA256SUMS` file, a cosign signature of it made with the release key (`cosign.pub` in this repository's root), and a provenance statement for each archive. The macOS binary is signed with an Apple Developer ID and notarized. The Windows binary carries no Authenticode signature yet; check it by `SHA256SUMS` and its cosign signature.
 
-First check the key itself: `cosign.pub` comes through the same channel as the release, so compare its fingerprint, the SHA-256 of the file (`shasum -a 256 cosign.pub`, or `sha256sum cosign.pub`), with the one published at https://mutation.sh/security, which lists every release key and the releases it signed. A key whose fingerprint differs is not Mutation's: do not use it. Then, before you use a download:
+First check the key itself: `cosign.pub` comes through the same channel as the release, so compare its fingerprint, the SHA-256 of the file (`shasum -a 256 cosign.pub`, or `sha256sum cosign.pub`), with the one published at https://mutation.sh/content/security#release-key, which lists every release key and the releases it signed. A key whose fingerprint differs is not Mutation's: do not use it. Then, before you use a download:
 
 ```sh
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
