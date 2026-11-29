@@ -11,6 +11,7 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
 - An update takes the version, the archive's name and its checksum from the signed `SHA256SUMS` alone, and downloads each file by the id of the very upload whose time it waited for. A downloaded version is checked again whenever its file has changed since its last check. `update: off` in `config.yml` is recorded by every command that reads it, `mutation --version` among them. CI is also recognized on Jenkins without a configured URL, TeamCity, Bitbucket Pipelines and other services. The administrator's file counts as absent only where root owns the folders above it.
 - The npm launcher runs its platform package only at the exact version it declares, and under Yarn Plug'n'Play only the dependency Yarn gives it; it waits for the binary on Ctrl+Break on Windows.
+- An installation in Yarn's global folder, or in a pnpm or Bun folder without the command they link, no longer updates itself: only npm's global prefix and pnpm's and Bun's global folders are recognized as the user's.
 
 ### Legal
 

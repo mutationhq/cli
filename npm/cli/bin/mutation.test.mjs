@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
@@ -219,12 +219,17 @@ test("planted: the version not compared", async () => {
 });
 
 // Yarn's Plug'n'Play, faked by a preloaded runtime: `process.versions.pnp` set, and `module.findPnpApi`
-// answering for the files under `issuer` alone, whose package's dependency on the platform package (where
-// `target` is given) PnP places at `target`. A decoy of the platform package is on NODE_PATH.
+// answering for the files under the launcher's package alone (where `managed`), whose dependency on the
+// platform package (where `declared`) names the locator whose package PnP places at `target`. A decoy of the
+// platform package, a full copy of it, is on NODE_PATH, and PnP knows a second locator of the same name,
+// at another reference, placed at the decoy.
 const pnpWorld = (text, { managed, declared }) => {
   const at = world(text);
   const elsewhere = at.strayed();
-  const target = join(elsewhere, "@mutationhq", `cli-${process.platform}-${process.arch}`);
+  const decoy = join(elsewhere, "@mutationhq", `cli-${process.platform}-${process.arch}`);
+  const target = join(at.root, "pnp-store", "platform");
+  mkdirSync(dirname(target), { recursive: true });
+  cpSync(decoy, target, { recursive: true, mode: constants.COPYFILE_FICLONE });
   const runtime = join(at.root, "pnp.cjs");
   writeFileSync(
     runtime,
@@ -232,10 +237,13 @@ const pnpWorld = (text, { managed, declared }) => {
 process.versions.pnp = "3";
 const issuer = ${JSON.stringify(managed ? dirname(dirname(at.launcher)) : "")};
 const pkg = ${JSON.stringify(platformPackage)};
-const dependencies = new Map(${declared ? `[[pkg, "npm:1"]]` : "[]"});
+const dependencies = new Map(${declared ? `[[pkg, "npm:declared"]]` : "[]"});
+const places = { "npm:declared": ${JSON.stringify(target)}, "npm:other": ${JSON.stringify(decoy)} };
 Module.findPnpApi = (source) => issuer && source.startsWith(issuer) ? {
-  findPackageLocator: () => ({ name: "@mutationhq/cli", reference: "npm:1" }),
-  getPackageInformation: (locator) => locator.name === pkg ? { packageLocation: ${JSON.stringify(target)} } : { packageDependencies: dependencies },
+  findPackageLocator: () => ({ name: "@mutationhq/cli", reference: "npm:launcher" }),
+  getPackageInformation: (locator) =>
+    locator.name === pkg ? (places[locator.reference] ? { packageLocation: places[locator.reference] } : undefined)
+    : locator.name === "@mutationhq/cli" && locator.reference === "npm:launcher" ? { packageDependencies: dependencies } : undefined,
 } : null;
 `,
   );
@@ -265,11 +273,13 @@ test("under Plug'n'Play the platform package is the launcher's own dependency", 
   assert.deepEqual(await checkPnp(sources.launcher), []);
 });
 
-test("planted: Plug'n'Play's API ignored, or Node's resolution taken where the flag is set", async () => {
+test("planted: Plug'n'Play's API ignored, its locator's reference ignored, or Node's resolution taken where the flag is set", async () => {
   const ignored = planted(sources.launcher, [["const managed = pnp();", "const managed = undefined;"]]);
   assert.notDeepEqual(await checkPnp(ignored), []);
   const resolved = planted(sources.launcher, [
     ["const managed = pnp();", "const managed = process.versions.pnp ? (() => { try { return dirname(dirname(Module.createRequire(script).resolve(`${pkg}/package.json`))); } catch { return null; } })() : pnp();"],
   ]);
   assert.notDeepEqual(await checkPnp(resolved), []);
+  const referenceless = planted(sources.launcher, [["{ name: pkg, reference }", "{ name: pkg, reference: \"npm:other\" }"]]);
+  assert.notDeepEqual(await checkPnp(referenceless), []);
 });
