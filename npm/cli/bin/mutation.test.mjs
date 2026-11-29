@@ -11,7 +11,7 @@ import { spawn } from "node:child_process";
 import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, test } from "node:test";
+import { after, test as nodeTest } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -41,11 +41,27 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   });
 }
 after(() => assert.deepEqual(leftover(removeAll, made), [], "a test's folder left behind"));
+// Each test removes the folders it made when it ends, passed or failed, and fails where one stays; the tests
+// of a file run one at a time, so the folders made since its start are its own.
+const test = (name, ...rest) => {
+  const body = rest.pop();
+  return nodeTest(name, ...rest, async (context) => {
+    const start = made.length;
+    try {
+      await body(context);
+    } finally {
+      const own = made.slice(start);
+      const remove = () => {
+        for (const folder of own) rmSync(folder, { recursive: true, force: true });
+      };
+      assert.deepEqual(leftover(remove, own), [], "the test's folder left behind");
+    }
+  });
+};
 
 test("planted: a world's folder that the removal skips is found", () => {
   const folder = scratch();
   assert.deepEqual(leftover(() => {}, [folder]), [folder]);
-  assert.deepEqual(leftover(removeAll, [folder]), []);
 });
 
 // `text` with each pair of `edits` replaced, each found exactly once.
