@@ -115,6 +115,10 @@ if (basename(process.execPath).replace(/\\.exe$/i, "") === "mutation") {
   const args = [basename(process.argv[1] ?? ""), ...process.argv.slice(2)];
   appendFileSync(process.env.FAKE_LOG, JSON.stringify({ name: process.argv0, args, binary: process.execPath }) + "\\n");
   if (process.env.FAKE_SIGNAL) process.kill(process.pid, process.env.FAKE_SIGNAL);
+  else if (process.env.FAKE_WAIT) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000);
+    process.exit(0);
+  }
   else process.exit(Number(process.env.FAKE_EXIT ?? 0));
 }
 `,
@@ -145,7 +149,7 @@ if (basename(process.execPath).replace(/\\.exe$/i, "") === "mutation") {
     else renameSync(platformFolder, moved);
     return elsewhere;
   };
-  return { root, launcher, commands, platformFolder, modules, run, runs, strayed, preload };
+  return { root, launcher, commands, platformFolder, modules, log, run, runs, strayed, preload };
 };
 
 // The name the launcher was invoked by: `mut` by npm's link of that name on each system's paths, any other
@@ -225,6 +229,42 @@ const checkSignal = async (text) => {
 
 test("a binary ended by a signal ends the launcher by it", async () => {
   assert.deepEqual(await checkSignal(sources.launcher), []);
+});
+
+// A signal sent to the launcher once the binary started reaches the binary, which it ends, and so ends the
+// launcher by it (Unix; Windows' console gives Ctrl+C to both, a native case not run here).
+const checkForwarded = async (text) => {
+  if (process.platform === "win32") return [];
+  const at = world(text);
+  const ended = new Promise((done) => {
+    const child = spawn(process.execPath, [at.launcher, "query"], { env: { ...process.env, FAKE_LOG: at.log, NODE_OPTIONS: at.preload, FAKE_WAIT: "1" }, stdio: "ignore" });
+    const started = Date.now();
+    const look = setInterval(() => {
+      if (at.runs().length === 1) {
+        clearInterval(look);
+        child.kill("SIGTERM");
+      } else if (Date.now() - started > 3000) {
+        clearInterval(look);
+        child.kill("SIGKILL");
+      }
+    }, 20);
+    const deadline = setTimeout(() => child.kill("SIGKILL"), 4000);
+    child.on("exit", (code, signal) => {
+      clearTimeout(deadline);
+      done({ code, signal });
+    });
+  });
+  const { code, signal } = await ended;
+  return signal === "SIGTERM" && at.runs().length === 1 ? [] : [`ended ${code} ${signal}, ${at.runs().length} starts`];
+};
+
+test("a signal to the launcher reaches the binary", async () => {
+  assert.deepEqual(await checkForwarded(sources.launcher), []);
+});
+
+test("planted: the signal not forwarded", { skip: process.platform === "win32" }, async () => {
+  const kept = planted(sources.launcher, [["  if (child) child.kill(signal);\n", "  if (child) return;\n"]]);
+  assert.notDeepEqual(await checkForwarded(kept), []);
 });
 
 test("planted: the signal not raised again", { skip: process.platform === "win32" }, async () => {
@@ -311,7 +351,7 @@ const checkPnp = async (text) => {
   const ran = await given.start();
   const binary = given.runs()[0]?.binary ?? "";
   if (ran.code !== 0 || given.runs().length !== 1 || !binary.startsWith(given.target)) wrong.push(`PnP's: exit ${ran.code}, ${JSON.stringify(given.runs())}`);
-  const undeclared = pnpWorld(text, { managed: true, declared: false });
+  const undeclared = pnpWorld(text, { managed: true, declared: false, keeps: true });
   const refused = await undeclared.start();
   if (refused.code !== 1 || undeclared.runs().length !== 0) wrong.push(`undeclared: exit ${refused.code}, ${JSON.stringify(undeclared.runs())}`);
   const unmanaged = pnpWorld(text, { managed: false, declared: true });
@@ -339,6 +379,8 @@ test("planted: Plug'n'Play's API ignored, its locator's reference ignored, or No
   assert.notDeepEqual(await checkPnp(referenceless), []);
   const flagged = planted(sources.launcher, [["const managed = pnp();", "const managed = process.versions.pnp ? (pnp() ?? null) : pnp();"]]);
   assert.notDeepEqual(await checkPnp(flagged), []);
+  const fallback = planted(sources.launcher, [["managed ? [managed] : []", "managed ? [managed] : [join(own, \"node_modules\", pkg), join(dirname(dirname(own)), pkg)]"]]);
+  assert.notDeepEqual(await checkPnp(fallback), []);
 });
 
 // The platform package nested in the launcher's own package runs; and of the two places, the first that holds
@@ -351,7 +393,8 @@ const checkPlaces = async (text) => {
   if (ran.code !== 0 || !binary.startsWith(join(dirname(dirname(nested.launcher)), "node_modules"))) wrong.push(`nested: exit ${ran.code}, ${JSON.stringify(nested.runs())}`);
   const beside = world(text);
   const partial = join(dirname(dirname(beside.launcher)), "node_modules", platformPackage);
-  mkdirSync(partial, { recursive: true });
+  // Its binary's name a folder: no file to run.
+  mkdirSync(join(partial, "bin", process.platform === "win32" ? "mutation.exe" : "mutation"), { recursive: true });
   writeFileSync(join(partial, "package.json"), JSON.stringify({ name: platformPackage, version: declaredIn(manifest) }));
   const whole = await beside.run();
   const used = beside.runs()[0]?.binary ?? "";
@@ -366,6 +409,8 @@ test("the nested platform package runs, and an incomplete one hides no whole one
 test("planted: the nested place left out, a manifest taken without its binary", async () => {
   const unnested = planted(sources.launcher, [["[join(own, \"node_modules\", pkg), join(dirname(dirname(own)), pkg)]", "[join(dirname(dirname(own)), pkg)]"]]);
   assert.notDeepEqual(await checkPlaces(unnested), []);
-  const unchecked = planted(sources.launcher, [[" && existsSync(binaryOf(at))", ""]]);
+  const unchecked = planted(sources.launcher, [[" && isFile(binaryOf(at))", ""]]);
   assert.notDeepEqual(await checkPlaces(unchecked), []);
+  const anyEntry = planted(sources.launcher, [["?.isFile() === true", " !== undefined"]]);
+  assert.notDeepEqual(await checkPlaces(anyEntry), []);
 });

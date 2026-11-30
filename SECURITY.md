@@ -47,7 +47,7 @@ First check the key itself: `cosign.pub` comes through the same channel as the r
 
 ```sh
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
-grep '  mutation-0.1.0-linux-x64.tar.gz$' SHA256SUMS | sha256sum --check    # your archive's name; macOS: shasum -a 256 --check
+awk '$2 == "mutation-0.1.0-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check    # your archive's name; macOS: shasum -a 256 --check
 ```
 
 [Verifying releases](docs/verifying-releases.md) has every step. A file that fails any of them may have been tampered with: do not run it, and report it to support@mutation.sh. Whether you check is your decision; for business use, the risk of not checking is yours (section 8.4 of the licence).

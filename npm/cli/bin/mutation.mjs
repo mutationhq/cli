@@ -11,7 +11,7 @@
 // newest of them, so npm keeps sole charge of this package.
 
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import Module from "node:module";
 import { constants } from "node:os";
 import { dirname, join } from "node:path";
@@ -57,9 +57,10 @@ const pnp = () => {
 const managed = pnp();
 const folders = managed === undefined ? [join(own, "node_modules", pkg), join(dirname(dirname(own)), pkg)] : managed ? [managed] : [];
 const binaryOf = (folder) => join(folder, "bin", windows ? "mutation.exe" : "mutation");
+const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
 const folder = folders.find((at) => {
   const found = manifest(at);
-  return declared !== undefined && found?.name === pkg && found?.version === declared && existsSync(binaryOf(at));
+  return declared !== undefined && found?.name === pkg && found?.version === declared && isFile(binaryOf(at));
 });
 if (!folder) {
   const known = supported.includes(platform);

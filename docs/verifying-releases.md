@@ -42,10 +42,10 @@ Download the archive and `SHA256SUMS` into one folder, keep the archive's name a
 
 ```sh
 # Linux
-grep '  mutation-0.1.0-linux-x64.tar.gz$' SHA256SUMS | sha256sum --check
+awk '$2 == "mutation-0.1.0-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check
 
 # macOS
-grep '  mutation-0.1.0-macos-arm64.tar.gz$' SHA256SUMS | shasum -a 256 --check
+awk '$2 == "mutation-0.1.0-macos-arm64.tar.gz"' SHA256SUMS | shasum -a 256 --check
 ```
 
 ```powershell
@@ -72,14 +72,14 @@ cosign verify-blob \
 
 ## Check the provenance
 
-With the archive's own name (`.zip` for Windows' archive):
+With the archive's own name:
 
 ```sh
-cosign verify-blob-attestation \
-  --key cosign.pub \
-  --bundle mutation-0.1.0-linux-x64.tar.gz.intoto.sigstore.json \
-  --type slsaprovenance1 \
-  mutation-0.1.0-linux-x64.tar.gz
+cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.1.0-linux-x64.tar.gz.intoto.sigstore.json mutation-0.1.0-linux-x64.tar.gz
+```
+
+```powershell
+cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.1.0-windows-x64.zip.intoto.sigstore.json mutation-0.1.0-windows-x64.zip
 ```
 
 ## Check the platform signatures
