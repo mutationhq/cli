@@ -2,7 +2,7 @@
 
 Two kinds of settings, kept apart: the **repository's** (`mutation.yml`, committed with the code) and the **machine's** (the user's `config.yml`, `MUT_*` variables and flags). A repository's file can never set a machine key, and the machine's settings can never set a repository key.
 
-Both are YAML 1.2, read strictly: values have JSON's types, unknown keys are refused, and a file holds at most 64 KB and 100 items in a list. `mutation config schema repository` and `mutation config schema machine` print each one's JSON Schema.
+Both are YAML 1.2, read strictly: values have JSON's types, and a file holds at most 64 KB and 100 items in a list. A key this version does not know is refused by `mutation config validate` (exit 2, `config`); a command that reads the file passes it by with a warning on stderr, so a file written for a later version still works. `mutation config schema repository` and `mutation config schema machine` print each one's JSON Schema.
 
 ## The repository's `mutation.yml`
 
@@ -61,9 +61,9 @@ Each layer overrides the one before it:
 4. `MUT_*` variables
 5. Flags
 
-Any other variable starting with `MUT_` is refused with exit 2 (`config`), naming the allowed ones, so a misspelled variable does not pass unnoticed. `mutation config show` prints each value with where it came from.
+Any other variable starting with `MUT_` is passed by with a warning on stderr that names the allowed ones, so a misspelled variable does not pass unnoticed. `mutation config show` prints each value with where it came from.
 
-`NO_UPDATE_NOTIFIER`, set and not empty, means `update: off`, as it does for the many npm programs that honour it; `MUT_UPDATE` wins over it. A repository's `mutation.yml` cannot set `update`.
+`NO_UPDATE_NOTIFIER`, set and not empty, means `update: off`, as it does for the many npm programs that honour it; `MUT_UPDATE` wins over it, unless it is set empty, which counts as unset like every `MUT_` variable. A repository's `mutation.yml` cannot set `update`.
 
 ```yaml
 # config.yml

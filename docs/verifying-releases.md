@@ -38,20 +38,24 @@ That page lists each release key Mutation has used, with its fingerprint and the
 
 ## Check an archive's checksum
 
-Download the archive and `SHA256SUMS` into one folder, then:
+Download the archive and `SHA256SUMS` into one folder, keep the archive's name as it was published, and check that archive's own line (here the Linux x64 archive of 0.1.0; put the name of yours):
 
 ```sh
 # Linux
-sha256sum --check --ignore-missing SHA256SUMS
+grep '  mutation-0.1.0-linux-x64.tar.gz$' SHA256SUMS | sha256sum --check
 
 # macOS
-shasum -a 256 --check --ignore-missing SHA256SUMS
+grep '  mutation-0.1.0-macos-arm64.tar.gz$' SHA256SUMS | shasum -a 256 --check
 ```
 
 ```powershell
-# Windows (PowerShell): compare with the archive's line in SHA256SUMS
-(Get-FileHash .\mutation-<version>-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+# Windows (PowerShell): True when the archive matches its line
+$archive = "mutation-0.1.0-windows-x64.zip"
+$line = Select-String -Path SHA256SUMS -SimpleMatch -Pattern "  $archive" | Where-Object { $_.Line.EndsWith("  $archive") }
+$line -and $line.Line.Split(" ")[0] -eq (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 ```
+
+`OK` (or `True`) is the only pass: a name that `SHA256SUMS` does not list matches nothing, and the check fails.
 
 ## Check the signature of `SHA256SUMS`
 
@@ -68,12 +72,14 @@ cosign verify-blob \
 
 ## Check the provenance
 
+With the archive's own name (`.zip` for Windows' archive):
+
 ```sh
 cosign verify-blob-attestation \
   --key cosign.pub \
-  --bundle mutation-<version>-<os>-<arch>.tar.gz.intoto.sigstore.json \
+  --bundle mutation-0.1.0-linux-x64.tar.gz.intoto.sigstore.json \
   --type slsaprovenance1 \
-  mutation-<version>-<os>-<arch>.tar.gz
+  mutation-0.1.0-linux-x64.tar.gz
 ```
 
 ## Check the platform signatures
@@ -89,7 +95,7 @@ The npm packages and the Homebrew formula install the same binaries as the archi
 
 ## What `mutation` checks when it updates itself
 
-When `mutation` [updates itself](installation.md#updates) (installed from an archive, by Homebrew or by npm's global install), it makes the checks above itself before it keeps a release, with the release key built into it in place of `cosign.pub`, so its key needs no fingerprint: the signature of `SHA256SUMS`, then the one line of `SHA256SUMS` that names the archive for your platform, which alone gives the version, the archive's name and its SHA-256; the archive must match it. The binary must then answer `--version` with that version. It does not consult the transparency log. A release that fails a check is not kept, and `mutation` tells you so. The first time it starts a kept version, and again whenever that file's size, times or (on Linux and macOS) inode have changed since, it checks the binary's SHA-256 once more.
+When `mutation` [updates itself](installation.md#updates) (installed from an archive, by Homebrew or by npm's global install), it makes these checks before it keeps a release, with the release key built into it in place of `cosign.pub`, so its key needs no fingerprint: the signature of `SHA256SUMS`, then the one line of `SHA256SUMS` that names the archive for your platform, which alone gives the version, the archive's name and its SHA-256; the archive must match it. It does not check the provenance or the platform signatures, which are for your own checks above. The binary must then answer `--version` with that version. It does not consult the transparency log. A release that fails a check is not kept, and `mutation` tells you so. The first time it starts a kept version, and again whenever that file's size, times or (on Linux and macOS) inode have changed since, it checks the binary's SHA-256 once more.
 
 ## Whether to check
 

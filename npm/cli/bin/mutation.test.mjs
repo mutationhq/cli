@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test as nodeTest } from "node:test";
@@ -76,10 +76,11 @@ const platformPackage = `@mutationhq/cli-${process.platform}-${process.arch}`;
 const declaredIn = (manifestText) => JSON.parse(manifestText).optionalDependencies?.[platformPackage];
 
 // A world of npm's global install at a temporary prefix, holding the launcher `text` with its manifest and
-// a fake binary in its platform package, whose manifest names `version`; `run` starts the launcher there
-// with the arguments `query --format text` and gives its exit code and signal, `runs` lists each start of
-// the binary (the name it was started by, its arguments, the program that ran).
-const world = (text, manifestText = manifest, version = declaredIn(manifestText)) => {
+// a fake binary in its platform package (beside the launcher's, or `nested` in it), whose manifest names
+// `version`; `run` starts the launcher there (or the command `script`, npm's link in the prefix's `bin` on
+// Linux and macOS) with the arguments `query --format text` and gives its exit code and signal, `runs` lists
+// each start of the binary (the name it was started by, its arguments, the program that ran).
+const world = (text, manifestText = manifest, version = declaredIn(manifestText), { nested = false } = {}) => {
   const root = scratch();
   const windows = process.platform === "win32";
   const prefix = join(root, "prefix");
@@ -88,10 +89,19 @@ const world = (text, manifestText = manifest, version = declaredIn(manifestText)
   mkdirSync(dirname(launcher), { recursive: true });
   writeFileSync(launcher, text);
   writeFileSync(join(dirname(dirname(launcher)), "package.json"), manifestText);
-  // npm's second command: a link named `mut` to the launcher, here a copy beside it under that name.
-  writeFileSync(join(dirname(launcher), "mut.mjs"), text);
   writeFileSync(join(dirname(launcher), "layout.mjs"), sources.layout);
-  const platformFolder = join(modules, "@mutationhq", `cli-${process.platform}-${process.arch}`);
+  // npm's two commands, links in the prefix's `bin` to the launcher (Windows' shims pass the launcher's own
+  // path, so there both are the launcher itself).
+  const commands = { mutation: launcher, mut: launcher };
+  if (!windows) {
+    mkdirSync(join(prefix, "bin"));
+    for (const command of Object.keys(commands)) {
+      commands[command] = join(prefix, "bin", command);
+      symlinkSync(launcher, commands[command]);
+    }
+  }
+  const holder = nested ? join(dirname(dirname(launcher)), "node_modules") : modules;
+  const platformFolder = join(holder, "@mutationhq", `cli-${process.platform}-${process.arch}`);
   const bin = join(platformFolder, "bin");
   mkdirSync(bin, { recursive: true });
   writeFileSync(join(platformFolder, "package.json"), JSON.stringify({ name: platformPackage, version }));
@@ -112,9 +122,9 @@ if (basename(process.execPath).replace(/\\.exe$/i, "") === "mutation") {
   const log = join(root, "log");
   writeFileSync(log, "");
   const preload = `--require ${JSON.stringify(fake)}`;
-  const run = (name = "mutation.mjs", extra = {}) =>
+  const run = (script = launcher, extra = {}) =>
     new Promise((ended) => {
-      const child = spawn(process.execPath, [join(dirname(launcher), name), "query", "--format", "text"], {
+      const child = spawn(process.execPath, [script, "query", "--format", "text"], {
         env: { ...process.env, FAKE_LOG: log, NODE_OPTIONS: preload, ...extra },
         stdio: "ignore",
       });
@@ -125,14 +135,17 @@ if (basename(process.execPath).replace(/\\.exe$/i, "") === "mutation") {
       .split("\n")
       .filter((line) => line !== "")
       .map((line) => JSON.parse(line));
-  // The platform package moved out of the installation, into a folder of Node's other search paths.
-  const strayed = () => {
+  // The platform package moved out of the installation (or copied, where the installation `keeps` its own),
+  // into a folder of Node's other search paths.
+  const strayed = (keeps = false) => {
     const elsewhere = join(root, "elsewhere");
-    mkdirSync(join(elsewhere, "@mutationhq"), { recursive: true });
-    renameSync(platformFolder, join(elsewhere, "@mutationhq", `cli-${process.platform}-${process.arch}`));
+    const moved = join(elsewhere, "@mutationhq", `cli-${process.platform}-${process.arch}`);
+    mkdirSync(dirname(moved), { recursive: true });
+    if (keeps) cpSync(platformFolder, moved, { recursive: true, mode: constants.COPYFILE_FICLONE });
+    else renameSync(platformFolder, moved);
     return elsewhere;
   };
-  return { root, launcher, run, runs, strayed, preload };
+  return { root, launcher, commands, platformFolder, modules, run, runs, strayed, preload };
 };
 
 // The name the launcher was invoked by: `mut` by npm's link of that name on each system's paths, any other
@@ -170,13 +183,13 @@ test("planted: every name that starts with mut taken as mut", async () => {
 const checkNamed = async (text, manifestText) => {
   const at = world(text, manifestText);
   const wrong = [];
-  const first = await at.run("mutation.mjs", { FAKE_EXIT: "3" });
-  const second = await at.run("mut.mjs");
+  const first = await at.run(at.commands.mutation, { FAKE_EXIT: "3" });
+  const second = await at.run(at.commands.mut);
   if (first.code !== 3 || second.code !== 0) wrong.push(`exits ${first.code} and ${second.code}`);
   const runs = at.runs();
   const expected = [
     { name: "mutation", args: ["query", "--format", "text"] },
-    { name: "mut", args: ["query", "--format", "text"] },
+    { name: process.platform === "win32" ? "mutation" : "mut", args: ["query", "--format", "text"] },
   ];
   const seen = runs.map(({ name, args }) => ({ name, args }));
   if (JSON.stringify(seen) !== JSON.stringify(expected)) wrong.push(`started ${JSON.stringify(seen)}`);
@@ -206,7 +219,7 @@ test("planted: the name not passed on, the arguments dropped, the exit code lost
 const checkSignal = async (text) => {
   if (process.platform === "win32") return [];
   const at = world(text);
-  const ended = await at.run("mutation.mjs", { FAKE_SIGNAL: "SIGTERM" });
+  const ended = await at.run(at.launcher, { FAKE_SIGNAL: "SIGTERM" });
   return ended.signal === "SIGTERM" && at.runs().length === 1 ? [] : [`ended ${JSON.stringify(ended)}`];
 };
 
@@ -223,7 +236,7 @@ test("planted: the signal not raised again", { skip: process.platform === "win32
 const checkOwnPackage = async (text) => {
   const at = world(text);
   const elsewhere = at.strayed();
-  const ended = await at.run("mutation.mjs", { NODE_PATH: elsewhere });
+  const ended = await at.run(at.launcher, { NODE_PATH: elsewhere });
   return ended.code === 1 && at.runs().length === 0 ? [] : [`exit ${ended.code}, started ${JSON.stringify(at.runs())}`];
 };
 
@@ -260,9 +273,9 @@ test("planted: the version not compared", async () => {
 // platform package (where `declared`) names the locator whose package PnP places at `target`. A decoy of the
 // platform package, a full copy of it, is on NODE_PATH, and PnP knows a second locator of the same name,
 // at another reference, placed at the decoy.
-const pnpWorld = (text, { managed, declared }) => {
+const pnpWorld = (text, { managed, declared, keeps = false }) => {
   const at = world(text);
-  const elsewhere = at.strayed();
+  const elsewhere = at.strayed(keeps);
   const decoy = join(elsewhere, "@mutationhq", `cli-${process.platform}-${process.arch}`);
   const target = join(at.root, "pnp-store", "platform");
   mkdirSync(dirname(target), { recursive: true });
@@ -285,12 +298,13 @@ Module.findPnpApi = (source) => issuer && source.startsWith(issuer) ? {
 `,
   );
   const options = `--require ${JSON.stringify(runtime)} ${at.preload}`;
-  return { ...at, target, start: () => at.run("mutation.mjs", { NODE_PATH: elsewhere, NODE_OPTIONS: options }) };
+  return { ...at, target, start: () => at.run(at.launcher, { NODE_PATH: elsewhere, NODE_OPTIONS: options }) };
 };
 
 // Under Plug'n'Play the platform package is the one PnP's API gives this launcher's own package; a
 // dependency PnP does not declare is never found by NODE_PATH; a launcher no PnP API manages, in a process
-// where `process.versions.pnp` is set, keeps to its own folders.
+// where `process.versions.pnp` is set, keeps to its own folders: it runs its own platform package where it
+// holds one, and nothing where it holds none.
 const checkPnp = async (text) => {
   const wrong = [];
   const given = pnpWorld(text, { managed: true, declared: true });
@@ -301,8 +315,12 @@ const checkPnp = async (text) => {
   const refused = await undeclared.start();
   if (refused.code !== 1 || undeclared.runs().length !== 0) wrong.push(`undeclared: exit ${refused.code}, ${JSON.stringify(undeclared.runs())}`);
   const unmanaged = pnpWorld(text, { managed: false, declared: true });
-  const own = await unmanaged.start();
-  if (own.code !== 1 || unmanaged.runs().length !== 0) wrong.push(`unmanaged: exit ${own.code}, ${JSON.stringify(unmanaged.runs())}`);
+  const none = await unmanaged.start();
+  if (none.code !== 1 || unmanaged.runs().length !== 0) wrong.push(`unmanaged: exit ${none.code}, ${JSON.stringify(unmanaged.runs())}`);
+  const holding = pnpWorld(text, { managed: false, declared: true, keeps: true });
+  const own = await holding.start();
+  const started = holding.runs()[0]?.binary ?? "";
+  if (own.code !== 0 || holding.runs().length !== 1 || !started.startsWith(holding.platformFolder)) wrong.push(`unmanaged, its own: exit ${own.code}, ${JSON.stringify(holding.runs())}`);
   return wrong;
 };
 
@@ -319,4 +337,35 @@ test("planted: Plug'n'Play's API ignored, its locator's reference ignored, or No
   assert.notDeepEqual(await checkPnp(resolved), []);
   const referenceless = planted(sources.launcher, [["{ name: pkg, reference }", "{ name: pkg, reference: \"npm:other\" }"]]);
   assert.notDeepEqual(await checkPnp(referenceless), []);
+  const flagged = planted(sources.launcher, [["const managed = pnp();", "const managed = process.versions.pnp ? (pnp() ?? null) : pnp();"]]);
+  assert.notDeepEqual(await checkPnp(flagged), []);
+});
+
+// The platform package nested in the launcher's own package runs; and of the two places, the first that holds
+// a whole package: a nested manifest whose binary is missing never hides a whole one beside the launcher.
+const checkPlaces = async (text) => {
+  const wrong = [];
+  const nested = world(text, manifest, declaredIn(manifest), { nested: true });
+  const ran = await nested.run();
+  const binary = nested.runs()[0]?.binary ?? "";
+  if (ran.code !== 0 || !binary.startsWith(join(dirname(dirname(nested.launcher)), "node_modules"))) wrong.push(`nested: exit ${ran.code}, ${JSON.stringify(nested.runs())}`);
+  const beside = world(text);
+  const partial = join(dirname(dirname(beside.launcher)), "node_modules", platformPackage);
+  mkdirSync(partial, { recursive: true });
+  writeFileSync(join(partial, "package.json"), JSON.stringify({ name: platformPackage, version: declaredIn(manifest) }));
+  const whole = await beside.run();
+  const used = beside.runs()[0]?.binary ?? "";
+  if (whole.code !== 0 || !used.startsWith(beside.platformFolder)) wrong.push(`beside a partial one: exit ${whole.code}, ${JSON.stringify(beside.runs())}`);
+  return wrong;
+};
+
+test("the nested platform package runs, and an incomplete one hides no whole one", async () => {
+  assert.deepEqual(await checkPlaces(sources.launcher), []);
+});
+
+test("planted: the nested place left out, a manifest taken without its binary", async () => {
+  const unnested = planted(sources.launcher, [["[join(own, \"node_modules\", pkg), join(dirname(dirname(own)), pkg)]", "[join(dirname(dirname(own)), pkg)]"]]);
+  assert.notDeepEqual(await checkPlaces(unnested), []);
+  const unchecked = planted(sources.launcher, [[" && existsSync(binaryOf(at))", ""]]);
+  assert.notDeepEqual(await checkPlaces(unchecked), []);
 });

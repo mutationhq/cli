@@ -1,6 +1,6 @@
 # Security policy
 
-Version 1.4, effective 2026-11-29. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
+Version 1.5, effective 2026-11-30. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
 
 ## Report a vulnerability
 
@@ -47,7 +47,7 @@ First check the key itself: `cosign.pub` comes through the same channel as the r
 
 ```sh
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS    # macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
+grep '  mutation-0.1.0-linux-x64.tar.gz$' SHA256SUMS | sha256sum --check    # your archive's name; macOS: shasum -a 256 --check
 ```
 
 [Verifying releases](docs/verifying-releases.md) has every step. A file that fails any of them may have been tampered with: do not run it, and report it to support@mutation.sh. Whether you check is your decision; for business use, the risk of not checking is yours (section 8.4 of the licence).
@@ -58,7 +58,7 @@ Installed from an archive, by Homebrew or by npm's global install, `mutation` [u
 
 **When the release key changes.** Each `mutation` binary trusts the one key built into it, and each downloaded version is bound to the key that verified it. After Mutation changes its key:
 
-- a binary you installed before the change still trusts the earlier key: it downloads no release signed with the new key, and runs the newest version in your folder that the earlier key verified, or itself where there is none. Mutation releases, signed with the earlier key, a last version that carries the new key, and keeps it the latest release for a while: your installation downloads it only while it is the latest, and runs it; it takes the new key's releases once npm, Homebrew or a new archive installs a binary of the new key;
+- a binary you installed before the change still trusts the earlier key: it downloads no release signed with the new key, and runs the newest version in your folder that the earlier key verified, or itself where there is none. Mutation releases, signed with the earlier key, a last version that carries the new key, and keeps it the latest release for a while: your installation downloads it only while it is the latest, and runs it. That version, carrying the new key, may itself download the new key's releases into your folder, but your installed binary keeps running that version and no later one, until npm, Homebrew or a new archive installs a binary of the new key;
 - a binary of the new key never runs a version the earlier key verified, and removes those at or below its own version; a binary of either key never removes or replaces a newer version verified by a key it does not know;
 - the installed binary is the only one that runs when your folder holds no newer version verified by its key: after `update: off`, after a newer installation, or when every version there was verified by another key.
 

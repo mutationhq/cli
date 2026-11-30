@@ -15,7 +15,7 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Legal
 
-- The security policy 1.4 (effective 2026-11-29): check the release key's fingerprint against [mutation.sh/content/security](https://mutation.sh/content/security#release-key) before using it, and what happens to installed versions when the release key changes or is compromised. The privacy notice 1.5 (effective 2026-11-29): the update's downloads from GitHub's API and storage, the certificate checks of Windows and macOS, and a proxy you set.
+- The security policy 1.4 (effective 2026-11-29): check the release key's fingerprint against [mutation.sh/content/security](https://mutation.sh/content/security#release-key) before using it, and what happens to installed versions when the release key changes or is compromised. The privacy notice 1.5 (effective 2026-11-29): the update's downloads from GitHub's API and storage, the certificate checks of Windows and macOS, and a proxy you set. The security policy 1.5 and the privacy notice 1.6 (effective 2026-11-30): a checksum checked by the archive's own line of `SHA256SUMS`, what a key's bridge release downloads, which installations update, the request's headers and what a proxy receives.
 
 ## [0.0.2] - 2026-11-27
 

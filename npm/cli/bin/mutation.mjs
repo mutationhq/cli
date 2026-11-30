@@ -51,38 +51,42 @@ const pnp = () => {
 };
 
 // The platform package of this installation alone: PnP's answer, or else nested in this package or beside
-// it, never one that Node's other search paths (NODE_PATH, the home folder's) would find; and only where its
-// manifest names it at the exact version this package declares, so another version a project installed
-// beside it never runs.
+// it, in that order, never one that Node's other search paths (NODE_PATH, the home folder's) would find; the
+// first whose manifest names it at the exact version this package declares, so another version a project
+// installed beside it never runs, and that holds its binary, so an incomplete copy hides no whole one.
 const managed = pnp();
 const folders = managed === undefined ? [join(own, "node_modules", pkg), join(dirname(dirname(own)), pkg)] : managed ? [managed] : [];
+const binaryOf = (folder) => join(folder, "bin", windows ? "mutation.exe" : "mutation");
 const folder = folders.find((at) => {
   const found = manifest(at);
-  return declared !== undefined && found?.name === pkg && found?.version === declared;
+  return declared !== undefined && found?.name === pkg && found?.version === declared && existsSync(binaryOf(at));
 });
-const path = folder && join(folder, "bin", windows ? "mutation.exe" : "mutation");
-if (!path || !existsSync(path)) {
+if (!folder) {
   const known = supported.includes(platform);
   process.stderr.write(
     known
       ? `${name}: the package ${pkg}@${declared} is not installed.\n` +
-          "  fix: install @mutationhq/cli again with optional dependencies included (npm install --include=optional)\n"
+          "  fix: install @mutationhq/cli again the way you installed it, optional dependencies included (npm's global install: npm install --global --include=optional @mutationhq/cli)\n"
       : `${name}: no build for ${platform}.\n` +
           `  supported: ${supported.join(", ")}\n`,
   );
   process.exit(1);
 }
-
-const child = spawn(path, process.argv.slice(2), { stdio: "inherit", argv0: name });
+const path = binaryOf(folder);
 
 // On Windows the console gives Ctrl+C and Ctrl+Break to the binary too, and Node's kill would end it at
 // once, losing its exit; there the launcher only waits for it, Ctrl+Break included, which would otherwise
-// end Node first.
+// end Node first. The handlers are in place before the binary starts, so no signal comes between.
+let child;
 const forward = (signal) => () => {
-  if (!windows) child.kill(signal);
+  if (windows) return;
+  if (child) child.kill(signal);
+  else process.exit(128 + (constants.signals[signal] ?? 0));
 };
 const handlers = { SIGINT: forward("SIGINT"), SIGTERM: forward("SIGTERM"), ...(windows ? { SIGBREAK: forward("SIGBREAK") } : {}) };
 for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
+
+child = spawn(path, process.argv.slice(2), { stdio: "inherit", argv0: name });
 
 child.on("error", (error) => {
   process.stderr.write(`${name}: could not run ${path}: ${error.message}\n`);
