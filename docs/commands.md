@@ -42,11 +42,11 @@ Index a revision (HEAD by default), or each commit of a history, into the reposi
 $ mutation
 ✓ Indexed 6136264 (main) in 0.13s · .mutation/store
   3 files · 435 B of code
-  █ TypeScript 49.7%  ▓ Rust 41.6%  ▒ Markdown 8.7%
-  ████████████████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒
+  ━━━━━━━━━━━━━━━━━━━━━━━━═════════════════════────
+  ━ TypeScript 49.7%  ═ Rust 41.6%  ─ Markdown 8.7%
 ```
 
-The summary names the store, the files read and their code's size, the binary and the skipped files, then the five languages with the most bytes and the rest as one, each with its share and its segment of one bar (in color on a terminal). `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, and `skipped` (`reason`, `language`, `files`). Formats: `text`, `json`. Exits: 0 1 2 4 130.
+The summary names the store, the files read and their code's size, the binary and the skipped files, then the five languages with the most bytes and the rest as one, their shares in one bar above them (in color on a terminal). `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, and `skipped` (`reason`, `language`, `files`). Formats: `text`, `json`. Exits: 0 1 2 4 130.
 
 ## `query <kind>`
 
