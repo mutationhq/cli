@@ -40,13 +40,33 @@ Index a revision (HEAD by default), or each commit of a history, into the reposi
 
 ```console
 $ mutation
-✓ Indexed 6136264 (main) in 0.13s · .mutation/store
-  3 files · 435 B of code
-  ━━━━━━━━━━━━━━━━━━━━━━━━═════════════════════────
-  ━ TypeScript 49.7%  ═ Rust 41.6%  ─ Markdown 8.7%
+✓ adbc881 (main) is indexed in 0.30s · .mutation/store
+  62 files · 621 kB of code · 1 binary · 3 skipped
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━═══════════════─┅┈·
+  ━ Go 82.5%  ═ Markdown 16.1%  ─ YAML 1.0%  ┅ Go Checksums 0.2%  ┈ Makefile 0.2%  · 2 more 0.1%
+
+  Metrics
+  Slop           41.1% eroded · 7.0% copied in 24 groups
+  Quality        5,130 / 10,000  partial
+  ├ modularity   1,500  ━━────────── ! dependencies stay within folders
+  ├ equality     3,221  ━━━━────────   complexity spread evenly · 29 complex functions
+  ├ depth        8,000  ━━━━━━━━━━──   short dependency chains
+  ├ redundancy   9,200  ━━━━━━━━━━━─   no dead or copied code · 128 dead lines
+  └ acyclicity  10,000  ━━━━━━━━━━━━   no dependency cycles · 0 cycles
+
+  Fix first equality 3,221
+    completions_test.go  −2,656 pts
+    command.go           −1,111 pts
+    completions.go       −1,009 pts
+    command_test.go        −699 pts
+    flag_groups.go         −172 pts
 ```
 
-The summary names the store, the files read and their code's size, the binary and the skipped files, then the five languages with the most bytes and the rest as one, their shares in one bar above them (in color on a terminal). `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, and `skipped` (`reason`, `language`, `files`). Formats: `text`, `json`. Exits: 0 1 2 4 130.
+The summary names the store, the files read and their code's size, the binary and the skipped files, then the five languages with the most bytes and the rest as one, their shares in one bar above them (in color on a terminal). Under it, read from the index with no file opened again:
+
+- **Slop**: the measures of [SlopCodeBench](https://arxiv.org/abs/2603.24755): *eroded*, the share of the functions' complexity mass in functions of cyclomatic complexity over 10, and *copied*, the share of code lines in near copies.
+- **Quality**, from 0 to 10,000, and its change since the parent commit's build where the store holds it: the geometric mean of five scores, each with what it asks and what it counts (modularity, acyclicity, depth, equality of complexity, redundancy). The weakest is marked `!`.
+- **Fix first**: the weakest score that names files, and up to five files with the points each takes of it. `mutation query structure` gives every cause and its files. `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, `skipped` (`reason`, `language`, `files`), `quality` (the score, the five, the counts, the slop, the files to fix first) and `before`, the parent's score. Formats: `text`, `json`. Exits: 0 1 2 4 130.
 
 ## `query <kind>`
 
