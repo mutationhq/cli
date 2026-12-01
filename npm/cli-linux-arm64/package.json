@@ -1,6 +1,6 @@
 {
   "name": "@mutationhq/cli-linux-arm64",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "The mutation binary for Linux ARM64 (static: any distribution, glibc or musl); installed by @mutationhq/cli",
   "license": "SEE LICENSE IN LICENSE-BINARY",
   "author": "Mutation <support@mutation.sh>",
