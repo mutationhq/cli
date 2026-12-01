@@ -112,7 +112,7 @@ mutation query [-f FILE|-]
 
 Without a kind, `query` reads statements and answers each in turn, the index opened once for all of them:
 
-- **The shell**: `mutation query` at a terminal. Type a statement at `mutation> `; a statement over several lines continues at `   ...> `. Tab completes kinds, flags, meta commands, relations and columns; the history is kept between sessions and Ctrl-R searches it. Ctrl-C clears the line or stops the statement that runs, Ctrl-D or `\q` ends the shell.
+- **The shell**: `mutation query` at a terminal. Type a statement at `mutation> `; a statement over several lines continues at `   ...> `. Tab completes kinds, flags, meta commands, relations and columns; the history is kept between sessions and Ctrl-R searches it. Ctrl-C clears the line or stops the statement that runs, Ctrl-D, `\q`, `\quit`, `\exit`, or `exit` or `quit` alone on a line ends the shell.
 - **A batch**: statements from stdin (`mutation query < checks.sql`, `... | mutation query`) or from a file (`-f checks.sql`, `-f -` for stdin). A statement that fails prints its error and the next one runs; the exit is the worst of the statements' exits.
 
 A statement is either a kind with its arguments, as you would type them after `mutation query` (`callers refund --rows 5`, one line), or SQL or openCypher text, which runs to the end of a line that ends with `;`. A line that starts with `SELECT`, `WITH` or `VALUES` is SQL, one that starts with `MATCH`, `OPTIONAL`, `UNWIND`, `RETURN` or `CALL` is openCypher, and `sql ...` or `cypher ...` with unquoted text says which. Lines that start with `--` or `//` are comments.
@@ -120,7 +120,7 @@ A statement is either a kind with its arguments, as you would type them after `m
 | Meta command | What it does |
 | --- | --- |
 | `\help` | Lists the meta commands |
-| `\q` | Quits |
+| `\q`, `\quit`, `\exit` | Quits (so do `exit` and `quit` alone on a line) |
 | `\timing [on\|off]` | Shows each answer's time, or not |
 | `\format FORMAT` | The format of the next answers: `text`, `json`, `jsonl`, `csv` |
 | `\x [on\|off]` | Shows each row as a record, one line a column |
