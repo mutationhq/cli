@@ -40,26 +40,26 @@ Index a revision (HEAD by default), or each commit of a history, into the reposi
 
 ```console
 $ mutation
-✓ adbc881 (main) is indexed in 0.30s · .mutation/store
+✓ adbc881 is indexed in 0.26s  .mutation/store
   62 files · 621 kB of code · 1 binary · 3 skipped
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━═══════════════─┅┈·
-  ━ Go 82.5%  ═ Markdown 16.1%  ─ YAML 1.0%  ┅ Go Checksums 0.2%  ┈ Makefile 0.2%  · 2 more 0.1%
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━═════════════─┅┈
+  ━ Go 82.5%  ═ Markdown 16.1%  ─ YAML 1.0%  ┅ Go Checksums 0.2%  ┈ 3 more 0.3%
 
   Metrics
-  Slop           41.1% eroded · 7.0% copied in 24 groups
-  Quality        5,130 / 10,000  partial
+  Slop           41.1% eroded · 7.0% copied                             24 copied groups
+  Quality        5,130 / 10,000 partial
   ├ modularity   1,500  ━━────────── ! dependencies stay within folders
-  ├ equality     3,221  ━━━━────────   complexity spread evenly · 29 complex functions
+  ├ equality     3,221  ━━━━────────   even complexity              29 complex functions
   ├ depth        8,000  ━━━━━━━━━━──   short dependency chains
-  ├ redundancy   9,200  ━━━━━━━━━━━─   no dead or copied code · 128 dead lines
-  └ acyclicity  10,000  ━━━━━━━━━━━━   no dependency cycles · 0 cycles
+  ├ redundancy   9,200  ━━━━━━━━━━━─   no dead or copied code             128 dead lines
+  └ acyclicity  10,000  ━━━━━━━━━━━━   no dependency cycles                     0 cycles
 
   Fix first equality 3,221
-    completions_test.go  −2,656 pts
-    command.go           −1,111 pts
-    completions.go       −1,009 pts
-    command_test.go        −699 pts
-    flag_groups.go         −172 pts
+    completions_test.go                                                       −2,656 pts
+    command.go                                                                −1,111 pts
+    completions.go                                                            −1,009 pts
+    command_test.go                                                             −699 pts
+    flag_groups.go                                                              −172 pts
 ```
 
 The summary names the store, the files read and their code's size, the binary and the skipped files, then the five languages with the most bytes and the rest as one, their shares in one bar above them (in color on a terminal). Under it, read from the index with no file opened again:
