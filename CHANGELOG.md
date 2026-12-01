@@ -4,16 +4,38 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+### Added
+
+- `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds: the files read and skipped, their bytes, and the five languages with the most bytes as bars. `--format json` writes `mutation-run`, with `languages` (`language`, `files`, `bytes`).
+- `mutation` with no command runs `run`, where it printed an error.
+- `mutation` with no path in a folder without git reads at most 50,000 files and says the run is incomplete (exit 4), so a run in `/` or your home folder stops there; `mutation run PATH` reads a folder whole.
+- `--silent`, the same as `--quiet`, and `MUT_QUIET=1` for both.
+- `-v`, `--verbose`: an error's line names its code.
+- Under GitHub Actions an error is also written as an `::error::` line.
+
 ## [0.0.3] - 2026-11-30
 
 ### Changed
 
+- New output for every command: on a terminal a spinner while it works, then its result in color (`✓ Indexed 6136264 (main) in 0.13s`); through a pipe, in CI or with `TERM=dumb`, plain lines with no animation and no color unless forced (`CLICOLOR_FORCE`, `FORCE_COLOR`, `--color always`); ASCII symbols on a dumb terminal. Data stays on stdout and everything else on stderr.
+- Errors read `✗ <message>` with what is allowed and a fix (`fix: did you mean \`query\`?`), in place of `mutation: <message> (<code>)`; the code stays the exit code and the JSON error's field, and `-v` shows it.
+- `query` in text: on a terminal the table fits its width, its header bold and a long cell cut in its middle; stderr ends with `✓ 51 rows in 0.04s`, or `! partial: …` with its fix, in place of the JSON trailer, which CSV keeps.
+- `context` tells its tokens on stderr: `✓ 176 of 4,000 tokens · complete`.
+- `watch` writes a line an update in text by default, with the time since it began (`✓ Indexed +12.4s · 2 files in 0.21s`); `--format jsonl` keeps the JSON events.
+- `install hooks`: its help says what the hook does today, letting every push or commit through until verify is built.
+- `config validate`, `config init` and `install` tell their result on stderr (`✓ mutation.yml is valid`, `✓ Wrote …`, `· Kept …`), and stdout carries data alone.
+- `mutation --version` on a terminal adds the platform, the installation and the update's setting on a second line; through a pipe it stays `mutation X.Y.Z`.
 - One way of updating for the archives, Homebrew and npm's global install: `mutation` keeps verified releases in your own folder of versions and runs the newest, and never writes the files your installer put in place. It looks for a release about every 6 hours, takes one 6 hours after it is published, and never updates in CI or where an administrator turned updates off for the machine. A version from the folder never runs as root or from a folder another account can write ([installation](docs/installation.md#updates)).
 - The npm launcher only starts its own platform package's binary, and installs nothing.
 - Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
 - An update takes the version, the archive's name and its checksum from the signed `SHA256SUMS` alone, and downloads each file by the id of the very upload whose time it waited for. A downloaded version's SHA-256 is checked again whenever its file's size, times or (on Linux and macOS) inode have changed since its last check. `update: off` in `config.yml` is recorded by every command that reads it, `mutation --version` among them. CI is also recognized on Jenkins without a configured URL, TeamCity, Bitbucket Pipelines and other services. The administrator's file counts as absent only where root owns the folders above it.
 - The npm launcher runs its platform package only at the exact version it declares, and under Yarn Plug'n'Play only the dependency Yarn gives it; it waits for the binary on Ctrl+Break on Windows.
 - Installations by pnpm, Yarn or Bun, global ones included, never update themselves: their package manager chooses the version. Of the installs under `node_modules`, only npm's global install updates itself.
+
+### Removed
+
+- `mutation index`: `mutation run` takes its arguments.
+- `mutation verify`, its `--output` flag and the formats `sarif`, `codeclimate` and `html`, which a build answered with exit 5: they return when verification is built.
 
 ### Legal
 

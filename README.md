@@ -1,196 +1,75 @@
 <h1 align="center">Mutation CLI</h1>
 
-<p align="center"><b>Verify every change before it lands, and ask your code how it connects.</b></p>
+<p align="center"><b>Index your repository into a code graph, then ask it how your code connects.</b></p>
 
 <p align="center">
-  <a href="#try-it">Try it</a> ·
-  <a href="#see-it-on-real-code">Real code</a> ·
-  <a href="#catch-a-broken-rule">Catch a broken rule</a> ·
-  <a href="#where-it-fits">Where it fits</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#ask-your-code">Ask your code</a> ·
   <a href="#use-it-with-coding-agents">Agents</a> ·
-  <a href="#use-it-in-cicd">CI/CD</a> ·
+  <a href="#how-it-works">How it works</a> ·
   <a href="docs/commands.md">Commands</a> ·
   <a href="#license">License</a>
 </p>
 
-Run it in any git repository:
+`mutation` reads a git repository (or a folder) offline, with Mutation's own parsers, into a code graph of definitions, references, calls, imports and metrics, and answers from it for you, your scripts and your coding agents: who calls this, what depends on it, how one function reaches another, the code around a target within a token budget, or any question in SQL or openCypher.
 
-```sh
-npx @mutationhq/cli verify
-```
-
-`mutation` reads a clone from any git host into a code graph, with Mutation's own parsers, and answers from it for you, your CI and your coding agents:
-
-- **Verify**: does this change keep the repository's rules? `mutation verify` decides **pass**, **fail** or **incomplete** against the change's base, with an exit code CI and agents act on.
-- **Query**: who calls this, what breaks if it changes, how one function reaches another; or any question in SQL or openCypher.
-- **Context**: the code an agent needs around a target, within a token budget.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/verify-dark.svg">
-  <img alt="Illustration of mutation verify main..HEAD: one new blocking finding, an invariant whose target is reached without its guard, shown with its call path; the decision is fail and the exit code 3" src="docs/assets/verify-light.svg">
-</picture>
-
-```console
-$ mutation verify main..HEAD
-new  blocking  invariant refund-needs-auth: refund is reached without require_auth
-     main -> retry_refund -> refund                          src/billing.rs:42
-fixed 0 · standing 2 · undetermined 0
-fail: 1 new blocking finding (exit 3)
-```
-
-<sub>Illustrative output. A blocking finding the change adds (or one it cannot compare) fails it; the 2 standing ones were there before.</sub>
-
-| Where | Start with |
-| --- | --- |
-| Your terminal | `mutation verify` |
-| A git hook, before each push | `mutation install hooks` |
-| CI | [one step](#use-it-in-cicd): `npx --yes @mutationhq/cli verify origin/main...HEAD` |
-| Coding agents | `mutation install agent` |
-
-**Supports your languages.** Full code graph, calls, impact and invariants, for Rust, Go, TypeScript, JavaScript, Python, Java, Kotlin, C, C++, Objective-C, C#, Swift, PHP, Ruby, shell scripts (sh, Bash, zsh), SQL, openCypher and Protobuf. Some support for 200+ more.
-
-Installing or using `mutation` means you accept the [Mutation CLI License](LICENSE-BINARY).
+## Install
 
 ```sh
 npm install --global @mutationhq/cli     # or: brew install mutationhq/tap/mutation
-cd your-repository
-mutation query find main --fuzzy         # every definition named like main, with its key and place
-mutation verify                          # your uncommitted changes against HEAD: pass, fail or incomplete
 ```
 
-Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64). Use the `@mutationhq/cli` package, not the unscoped `mutation` one.
-
-**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours while you use it and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends, before that version ships.
-
-> [!TIP]
-> **Prefer it hosted?** [Mutation](https://mutation.sh) runs the same verification as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.
-
-## See it on real code
-
-Charts from `mutation` on public repositories ([how each was made](docs/assets/gallery/SOURCES.md)):
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/hierarchy-tokio-dark.svg"><img alt="tokio-rs/tokio at a glance: every directory and file, sized by its definitions" src="docs/assets/gallery/hierarchy-tokio-light.svg"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/quality-cobra-dark.svg"><img alt="spf13/cobra's quality over 200 commits: duplication, complexity and cognitive density, comments, cycles and test code, each with its trend" src="docs/assets/gallery/quality-cobra-light.svg"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/trends-cobra-dark.svg"><img alt="spf13/cobra over 200 commits: lines, complexity and duplicated lines, each with its slope per 100 commits" src="docs/assets/gallery/trends-cobra-light.svg"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/reach-tokio-dark.svg"><img alt="tokio-rs/tokio: the functions that depend on what one commit changed, hop by hop along the call graph" src="docs/assets/gallery/reach-tokio-light.svg"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/treemap-tokio-dark.svg"><img alt="tokio-rs/tokio: its modules sized by lines and shaded by complexity per 100 lines" src="docs/assets/gallery/treemap-tokio-light.svg"></picture>
-
-Make your own for any repository: `mutation verify --output html=report.html`.
-
-## Try it
-
-Take a key that `query find` printed, such as `app::run`, and ask about it:
+Then, in any git repository:
 
 ```sh
-mutation query callers app::run                  # what calls it
-mutation query impact app::run                   # what depends on it
-mutation context app::run --budget 4000          # the code around it, for an agent
-mutation verify main..HEAD --output html=report.html   # verify a branch and write its report
+mutation                                 # index HEAD: its files, bytes and languages
 ```
 
-The first command indexes the repository into `.mutation/data.mt`; later commands read only what changed. `mutation query catalog` lists what the index holds, including its languages and probes, and `--print-sql` shows the SQL behind any query.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/run-dark.svg">
+  <img alt="mutation in spf13/cobra: Indexed adbc881 (main) in 0.19s, 62 files, 4 skipped, 621 kB, and the languages by their share of bytes, Go 82.5%" src="docs/assets/run-light.svg">
+</picture>
 
-To verify each push before it leaves your machine: `mutation install hooks`.
+Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64); see [installation](docs/installation.md). Use the `@mutationhq/cli` package, not the unscoped `mutation` one. Installing or using `mutation` means you accept the [Mutation CLI License](LICENSE-BINARY).
+
+**Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours while you use it and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends.
+
+## Ask your code
+
+Each query indexes the revision it reads if the store lacks it, then answers from the index:
+
+```sh
+mutation query find refund               # the definitions named refund, each with its key and place
+mutation query callers run               # what calls a definition
+mutation query impact run                # what depends on it
+mutation context run --budget 4000       # the code around it, for an agent
+mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY language'
+```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/query-dark.svg">
-  <img alt="Illustration of mutation query: callers of billing::refund as a table of three rows with their places, then the same question two hops out in openCypher, five rows" src="docs/assets/query-light.svg">
+  <img alt="mutation query impact ExecuteC --rows 10 in spf13/cobra: the definitions that depend on ExecuteC, hop by hop, then a partial line: 10 rows given, --rows N gives more" src="docs/assets/query-light.svg">
 </picture>
 
-## Catch a broken rule
+A key is a definition's name, or `PATH#ORDER` where a name has several (`main.rs#3`); a name of none or of several exits 2 and lists them. Rows go to stdout and everything else to stderr, so `mutation query ... | head` and `--format json` (or `jsonl`, `csv`) work in scripts. `mutation query schema` lists what the index holds, and `--print-sql` shows the SQL behind any kind.
 
-Write down a rule the code must keep, and `verify` holds every change to it. An invariant says a target function is reached only after a guard:
+The kinds: `find`, `definition`, `outline`, `references`, `callers`, `callees`, `importers`, `impact`, `path`, `diff` (definitions added, removed or changed between two revisions), `search` (names and string literals), `metrics`, `structure` (complexity, coupling and layering rules; exit 3 where a rule decides against), `similar`, `schema`, and `sql` and `cypher` for anything else. Every one is in [commands](docs/commands.md).
 
-```yaml
-# mutation.yml (mutation config init writes one with every default)
-invariants:
-  - id: refund-needs-auth
-    description: A refund is issued only after the caller is authorized
-    guard: require_auth
-    target: refund
-```
-
-Commit it. Now a change that adds a path to `refund` around `require_auth` fails: `mutation verify` names the path, decides **fail** and exits 3. Fix the path and it passes with exit 0. `verify` reads `mutation.yml` from the base of the change, so a change cannot loosen the rules it is verified against. Without a `mutation.yml`, `verify` runs its default probes, which `mutation query catalog` lists.
-
-**What a pass means.** Paths follow the calls written in the code; calls made through reflection or built at run time are not seen, and a call that does not resolve to one definition is listed as undecided (`undecided` in SQL), so you can see what a path could not follow. A finding's confidence is shown and never used to decide: only blocking findings change the decision.
-
-<details>
-<summary><b>Run it yourself</b>: a repository of five lines, a broken rule, its fix</summary>
-
-```sh
-mkdir shop && cd shop && git init -q
-cat > mutation.yml <<'EOF'
-invariants:
-  - id: refund-needs-auth
-    description: A refund is issued only after the caller is authorized
-    guard: require_auth
-    target: refund
-EOF
-cat > main.rs <<'EOF'
-fn require_auth() {}
-fn refund() {}
-fn handle_refund() { require_auth(); refund(); }
-fn main() { handle_refund(); }
-EOF
-git add . && git commit -qm "refunds behind auth"
-
-# A change that skips the guard
-cat > main.rs <<'EOF'
-fn require_auth() {}
-fn refund() {}
-fn handle_refund() { require_auth(); refund(); }
-fn retry_refund() { refund(); }
-fn main() { handle_refund(); retry_refund(); }
-EOF
-mutation verify; echo "exit $?"    # fail: main -> retry_refund -> refund skips require_auth; exit 3
-
-# The fix
-sed -i.bak 's/fn retry_refund() { refund(); }/fn retry_refund() { require_auth(); refund(); }/' main.rs && rm main.rs.bak
-mutation verify; echo "exit $?"    # pass; exit 0
-```
-
-</details>
-
-What makes the decision one to rely on:
-
-- **Only what the change did.** Findings on the change and its base are compared: new, fixed, standing or undetermined. A finding is anchored to a definition, not a line, so moving code does not make it new. By default new and undetermined blocking findings fail.
-- **Incomplete is never a pass.** If a probe did not run or a file was skipped, the answer says so and `verify` decides **incomplete** (exit 4).
-- **Any input.** A revision, a comparison (`A..B`, or `A...B` from the merge base), the worktree, a patch (`git diff | mutation verify --patch - --at main`) or a folder without git.
-
-## Adopt it on an existing codebase
-
-1. Run `mutation verify` on a branch. Findings already on its base are `standing` and do not fail it.
-2. Add the [CI step](#use-it-in-cicd). By default a change fails only on blocking findings it adds or that cannot be compared, so standing ones in old code block no one.
-3. Write the rules you want held in `mutation.yml`, starting from `mutation config init`.
-4. Run `mutation install hooks` and `mutation install agent`, so pushes and agents are verified too.
-
-## How it works
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
-  <img alt="Your repository is read by Lingua, Mutation's own parsers, into a code graph in .mutation/data.mt; verify, query, context and the HTML report read it, for you, your CI and your coding agents" src="docs/assets/how-it-works-light.svg">
-</picture>
-
-`mutation` is built on **Lingua**, Mutation's own lexers and parsers; it does not use tree-sitter. Files stream through it once into a graph of definitions, references, calls, imports, metrics and history, kept in one data file that every worktree shares. Every command answers from that file, never by reading the source again, so the same question at the same revision gets the same answer for each caller.
-
-## Where it fits
-
-- **Beside your language server.** It answers the same questions (callers, references) for any revision or patch, from a script, CI or an agent, and in SQL or openCypher.
-- **Beside your SAST scanner.** A scanner brings maintained security rules; `mutation` holds the rules your repository declares and decides on the change against its base. Both write SARIF to the same code scanning.
-- **For your agent.** Where a context packer hands over files, `mutation context` hands over the definitions around a target, within a token budget, and `verify` tells the agent whether its change holds.
+To keep the index current while you or an agent edit, `mutation watch` indexes the worktree on each change, so every query of the worktree reads its latest state at once.
 
 ## Use it with coding agents
 
 ```sh
-mutation install agent --dry-run   # what it would write, for the agents it finds
+mutation install agent --dry-run         # what it would write, for the agents it finds
 mutation install agent
 ```
 
-It writes the [`mutation` skill](skills/mutation/SKILL.md) into each agent's skills folder and three lines into `AGENTS.md` (imported by `CLAUDE.md` for Claude Code), each marked so that running it again, upgrading or `--remove` touches only its own. It changes no agent settings. The skill teaches an agent the loop: understand the code with `query` and `context` before an edit, and run `mutation verify` before it says a task is done.
+It writes the [`mutation` skill](skills/mutation/SKILL.md) into each agent's skills folder and a marked block of lines into `AGENTS.md` (imported by `CLAUDE.md` for Claude Code); running it again, upgrading or `--remove` touches only its own. It changes no agent settings. The skill teaches an agent to understand the code with `query` and `context` before it edits.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/context-dark.svg">
+  <img alt="mutation context HasParent --budget 130 in spf13/cobra: the target's code and its first caller's, cut at the budget, as Markdown, then 114 of 130 tokens, partial: budget" src="docs/assets/context-light.svg">
+</picture>
 
 To install the skill for every project instead, in the open [Agent Skills](https://agentskills.io) format:
 
@@ -201,86 +80,46 @@ To install the skill for every project instead, in the open [Agent Skills](https
 | Kiro CLI | `npx skills add mutationhq/cli -a kiro-cli` (add `-g` for every workspace) |
 | Any other agent | `npx skills add mutationhq/cli` |
 
-What that looks like: asked to retry failed refunds, the agent runs `mutation query callers billing::refund` to see who calls it and `mutation context billing::refund` to read the code around it, adds `retry_refund`, and runs `mutation verify`. Exit 3 names the path that skips `require_auth`; the agent adds the guard, runs `verify` again and reports the pass, exit 0.
+In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/mutationhq/cli`.
 
-Coming next: while your agent edits, `mutation watch` will verify after each change and write one JSON line per result, so you (or the agent) see what broke as soon as it breaks.
+## How it works
 
-In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/mutationhq/cli`. Without skills, three lines in `AGENTS.md` do the same:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+  <img alt="How Mutation works: your repository is read by Lingua into a code graph in .mutation/store; query, context, watch and the agents' skill read it, for you, your CI and your coding agents" src="docs/assets/how-it-works-light.svg">
+</picture>
 
-```markdown
-- Before editing a definition, run `mutation query callers <key>` and `mutation context <key> --budget 8000`.
-- Before saying a task is done, run `mutation verify`. Exit 3: fix the new blocking findings. Exit 4: say the result is incomplete.
-- Parse `--format json`; match an error's `code`, never its message.
-```
+`mutation` is built on **Lingua**, Mutation's own lexers and parsers; it does not use tree-sitter. Files stream through it once into the store, `.mutation/store` in your repository, which its worktrees share: each commit's definitions, references, calls, imports, metrics and history. Every command answers from the store, never by reading the source again, so the same question at the same revision gets the same answer for each caller, and a commit already indexed is never built again.
 
-## Use it in CI/CD
+**Languages.** The code graph, with calls and impact, for Rust, Go, TypeScript, JavaScript, Python, Java, Kotlin, C, C++, Objective-C, C#, Swift, PHP, Ruby, shell scripts (sh, Bash, zsh), SQL, openCypher and Protobuf. Some support for 200+ more.
 
-`mutation verify` exits 3 when a change adds blocking findings, so the job fails without parsing output, and its SARIF feeds your host's code scanning:
+On a public repository ([how each picture was made](docs/assets/gallery/SOURCES.md)):
 
-```yaml
-# .github/workflows/mutation.yml
-name: Mutation
-on: pull_request
-permissions:
-  contents: read
-  security-events: write
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: npx --yes @mutationhq/cli verify origin/${{ github.base_ref }}...HEAD --settings origin/${{ github.base_ref }} --output sarif=mutation.sarif
-      - uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: mutation.sarif
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-light.svg"></picture>
 
-`--settings` reads `mutation.yml` from the target branch. On GitLab, `--format codeclimate` gives the Code Quality report; `--output html=report.html` adds the HTML report as an artifact.
-
-Public repositories run it in CI for free; private ones need a [Runner License](https://mutation.sh/pricing) after a 15-day evaluation, unless they are personal and non-commercial.
+> [!TIP]
+> **Prefer it hosted?** [Mutation](https://mutation.sh) runs as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.
 
 ## Signed releases
 
-Each release carries a `SHA256SUMS` signed with cosign, a provenance statement and a software bill of materials for every archive; the macOS binary is notarized, and `mutation` checks the signature itself before it installs an update.
-
-<details>
-<summary>Check a download before you run it</summary>
-
-First check the key: `cosign.pub` is in this repository's root, the same channel as the release, so compare its fingerprint with the one published at [mutation.sh/content/security](https://mutation.sh/content/security#release-key) and go on only if they match:
-
-```sh
-shasum -a 256 cosign.pub                               # Linux: sha256sum cosign.pub
-```
-
-Then:
-
-```sh
-cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS          # macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
-```
-
-The rest is in [verifying releases](docs/verifying-releases.md).
-
-</details>
+Each release carries a `SHA256SUMS` signed with cosign, a provenance statement and a software bill of materials for every archive; the macOS binary is notarized, and `mutation` checks the signature itself before it installs an update. How to check a download before you run it is in [verifying releases](docs/verifying-releases.md).
 
 ## Reference
 
-| Code | `verify` and every command exit with |
+| Code | Every command exits with |
 | --- | --- |
-| 0 | Done; `verify` decided pass |
-| 1 | Failed: I/O, an output not written, a corrupt data file |
+| 0 | Done |
+| 1 | Failed: I/O, an output not written, a corrupt store |
 | 2 | Usage: arguments, settings, or a revision or key that does not resolve; an `install` step refused |
-| 3 | `verify` decided fail |
-| 4 | Incomplete answer or decision |
+| 3 | `query structure` decided against a rule |
+| 4 | Incomplete answer |
+| 5 | A feature this build does not have yet |
 
-In a script, 0, 3 and 4 are completed runs: act on the decision. 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
+In a script, 0 and 4 are completed runs; 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
 
-- [Commands](docs/commands.md): `verify`, `query` and its 14 kinds, `context`, `watch`, `index`, `install`, `config`, `completions`, and every flag and format (`json`, `jsonl`, `csv`, `graphml`, `sarif`, `codeclimate`, `markdown`, `html`, `xml`).
+- [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `watch`, `config`, `install`, `completions`, and every flag and format.
 - [Configuration](docs/configuration.md): the repository's `mutation.yml` and the machine's `config.yml` and `MUT_*` variables.
-- [Exit codes](docs/exit-codes.md), [installation and updates](docs/installation.md), [verifying releases](docs/verifying-releases.md) (each release carries a signed `SHA256SUMS`), [changelog](CHANGELOG.md).
+- [Exit codes](docs/exit-codes.md), [installation and updates](docs/installation.md), [verifying releases](docs/verifying-releases.md), [changelog](CHANGELOG.md).
 
 This repository holds the CLI's docs, npm launcher, agent skills and releases; the source of `mutation` is not public. Bugs and ideas go to [issues](https://github.com/mutationhq/cli/issues); report a vulnerability privately to support@mutation.sh ([SECURITY.md](SECURITY.md)).
 

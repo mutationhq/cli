@@ -1,6 +1,6 @@
 # @mutationhq/cli
 
-The command line of [Mutation](https://mutation.sh): a person or an agent verifies a mutation (a commit, a change request, the worktree's edits) and queries the System State of a repository with standard SQL (SQL/PGQ) or openCypher.
+The command line of [Mutation](https://mutation.sh): it indexes a git repository into a code graph and answers from it for a person, a script or a coding agent (who calls this, what depends on it, the code around a target within a token budget), or any question in standard SQL (SQL/PGQ) or openCypher.
 
 By installing or using `mutation` you accept the [Mutation CLI License](https://github.com/mutationhq/cli/blob/main/LICENSE-BINARY). The npm package named `mutation` without a scope is not Mutation's: install `@mutationhq/cli`.
 

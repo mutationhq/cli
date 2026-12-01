@@ -1,18 +1,19 @@
 {
   "name": "@mutationhq/cli",
   "version": "0.0.3",
-  "description": "Mutation's command line: verify a mutation and query the System State of a repository",
+  "description": "Mutation's command line: index a repository into a code graph and query it (callers, impact, context, SQL, openCypher)",
   "keywords": [
     "mutation",
     "cli",
     "code-analysis",
     "sql",
     "opencypher",
-    "verification"
+    "code-graph",
+    "coding-agents"
   ],
   "license": "MIT",
   "author": "Mutation <support@mutation.sh>",
-  "homepage": "https://github.com/mutationhq/cli#readme",
+  "homepage": "https://mutation.sh",
   "bugs": {
     "url": "https://github.com/mutationhq/cli/issues",
     "email": "support@mutation.sh"

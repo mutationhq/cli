@@ -1,65 +1,60 @@
 # Queries over the code graph
 
-`mutation query sql` reads `mutationql/1`: standard SQL with SQL/PGQ's `GRAPH_TABLE` for graph patterns and SQL:2011's `FOR SYSTEM_TIME` for history. `mutation query cypher` reads a read-only subset of openCypher, compiled into the same patterns. Pass the query as an argument, or `-` to read it from stdin.
+`mutation query sql` reads `mutationql/1`: standard SQL, with SQL/PGQ's `GRAPH_TABLE` for graph patterns. `mutation query cypher` reads a read-only subset of openCypher, compiled into the same patterns. Pass the query as an argument, or `-` to read it from stdin; `--param VALUE` binds `$1`, then `$2`.
 
-Run `mutation query catalog` first: it lists every relation, column, node kind, edge label, metric and function that this index holds. The names below are the main ones; the catalog is the authority.
+Run `mutation query schema` first: it lists every relation and column, the graph's labels and edges, and the metrics this index holds. The names below are the main ones; the schema is the authority.
 
 ## Relations
 
 | Relation | What a row is |
 | --- | --- |
-| `definitions` | A definition: `key`, `kind`, `label` (its name), `family`, its place, `module`, `signature` |
-| `uses` | A use of a definition inside another: a call, a read, a write, a construction or an import, with its place and target |
-| `code.nodes` | A node of the graph (repository, directory, module, file, type, function, field, parameter, region, block, call, site) with its place, module and metrics |
-| `code.edges` | An edge: `CALLS`, `REFERS`, `IMPORTS`, `EXTENDS`, `IMPLEMENTS`, `OVERRIDES`, `CONTAINS`, `DEFINES` |
-| `metrics` | `key`, place, `metric`, `value`, `level` for files, definitions, folders and modules |
-| `commits`, `commit_files` | The history: each commit and the files it changed, with lines added and removed |
-| `coverage`, `undecided` | What an answer did not read or resolve, and uses whose target is not one definition |
-| `catalog.*` | What the index builds: kinds, edges, measures, functions, views, columns, languages |
+| `definitions` | A definition: its `path` and `order` (its key), `name`, `kind`, `label` (`Function`, `Type`, `Field`, `Module`, `Other`), place and parent |
+| `uses`, `calls`, `references` | A use of a definition inside another: a call, a read, a write, a construction or an import, with its place and target |
+| `callers(path, order)`, `callees(path, order)`, `referrers`, `importers` | The relations behind the kinds of the same names; `schema` names each one's arguments |
+| `files` | Each file: `path`, `language`, its classes (`test`, `vendored`, `generated`, `documentation`), `state` (`read`, or why it was skipped) and `bytes` |
+| `metrics`, `measures` | A metric's value for a definition, a file, a folder or the repository (`level`) |
+| `series`, `rollup_series`, `metric_delta` | Metrics along `--at A..B`, and their change |
+| `search`, `similar`, `duplicated` | Names and string literals; definitions alike in structure; duplicated code |
 
-A place is a path, a line counted from 0, and start and end offsets in UTF-8 bytes.
-
-## Functions
-
-Topology: `impact`, `cheapest_path`, `scc`, `reach`, `cores`, `bridges`, `depth`, `betweenness`, `pagerank`, `propagation_cost`, `modularity`. Change and history: `hotspots`, `coupled`, `cochange_matrix`, `metric_delta`, `change_size`, `became`. Redundancy: `clones('exact')`, `clones('renamed')`, `similar()`, `wrappers()`, `unused_exports()`. Text: `texts`. Control flow: `cfg`, `dominators`. Their arguments are in the catalog.
+The graph (`GRAPH_TABLE (code ...)`, or openCypher) has the nodes of the definitions with their `name`, and the edges `CALLS`, `REFERS` and `IMPORTS`. A place is a path, and start and end offsets in UTF-8 bytes.
 
 ## Recipes
 
 Start from what a built-in kind runs, then adapt it:
 
 ```sh
-mutation query callers app::run --print-sql     # the SQL behind callers
-mutation query catalog --format json            # the schema, for a program
+mutation query callers run --print-sql     # the SQL behind callers
+mutation query schema --format json        # the schema, for a program
 ```
 
-Definitions by kind:
+Functions of a file:
 
 ```sql
-SELECT key, label FROM definitions WHERE kind = 'Function' LIMIT 20
+SELECT path, name FROM definitions WHERE label = 'Function' AND path = 'src/app.rs'
 ```
 
-Callers of a definition two hops out, with SQL/PGQ:
+Callers of a definition, with SQL/PGQ:
 
 ```sql
-SELECT * FROM GRAPH_TABLE (code
-  MATCH (caller)-[:CALLS]->{1,2}(target WHERE target.key = 'app::run')
-  COLUMNS (caller.key AS caller))
+SELECT caller FROM GRAPH_TABLE (code
+  MATCH (c)-[:CALLS]->(t WHERE t.name = 'refund')
+  COLUMNS (c.name AS caller))
 ```
 
 The same in openCypher:
 
 ```sh
-mutation query cypher "MATCH (c)-[:CALLS*1..2]->(t {key: 'app::run'}) RETURN c.key"
+mutation query cypher "MATCH (c)-[:CALLS]->(t {name: 'refund'}) RETURN c.name"
 ```
 
-Import cycles between modules:
+Files by language:
 
 ```sql
-SELECT * FROM scc('IMPORTS')
+SELECT language, COUNT(*) AS files, SUM(bytes) AS bytes FROM files WHERE state = 'read' GROUP BY language
 ```
 
 ## Answers
 
 - Every answer states what it did not cover: rows past `--rows` (1,000 by default), files skipped, links not resolved. With `--exact`, an inexact answer exits 4.
-- `--at REV`, `--at A..B` or `--at worktree` picks the revision. A comparison answers over both sides.
-- `--format json`, `jsonl`, `csv` or `graphml` for programs; `text` for people.
+- `--at REV`, `--at A..B` or `--at worktree` picks the revision.
+- `--format json`, `jsonl` or `csv` for programs; `text` for people.

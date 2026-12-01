@@ -17,19 +17,24 @@ Mutation reads the first of these present at the revision it reads, in this orde
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `invariants` | `[]` | Rules the repository declares must hold, each with an `id` (kebab-case), a `description` and optionally a `guard` and a `target` function: the target is reached only after the guard |
-| `ignore` | `[]` | Shell patterns of paths the analysis skips |
+| `ignore` | `[]` | Shell patterns of paths the service's analysis skips; `mutation run` reads every file |
 | `review.comments` | `true` | Inline review comments on findings (on a git host, through Mutation's service) |
 | `review.request_changes` | `false` | Request changes on blocking findings (on a git host) |
-| `review.min_confidence` | `80` | Findings below this confidence (percent) stay off the host conversation. The CLI shows each finding's confidence and never decides by it |
+| `review.min_confidence` | `80` | Findings below this confidence (percent) stay off the host conversation (through Mutation's service) |
 | `summary_comment` | `true` | One summary comment per change request (on a git host) |
 | `labels` | `true` | Outcome labels (on a git host) |
-| `debug.layers` | `[]` | Unstable: layers for the report's `layers` section |
+| `debug.layers` | `[]` | Unstable: layers of the code, read and checked |
 
-An invalid file never stops a run: the defaults apply, and the result names the invalid fields. `mutation config validate` reports each with its line and column.
+An invalid file never stops a command: the defaults apply, and `mutation config show` names the invalid fields. `mutation config validate` reports each with its line and column.
 
 ### Which revision's settings
 
-By default, `verify` reads the settings at the **base** of the change (marked `local`), so a change cannot rewrite the settings it is verified against. In CI, `--settings REV` reads them at a revision you pin, such as the target branch's tip (marked `pinned`). Every result records the settings' revision, path, SHA-256 and trust.
+`mutation config show` reads the file at HEAD, at `--at REV`, or at `--settings REV` (marked `pinned`, as CI pins the target branch's tip; otherwise `local`), and prints its revision, path and SHA-256 with each key's origin.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/config-dark.svg">
+  <img alt="mutation config show in spf13/cobra, which has no mutation.yml: each repository key and each machine key with its value and its origin, all defaults" src="assets/config-light.svg">
+</picture>
 
 ## The machine's settings
 
@@ -37,8 +42,9 @@ By default, `verify` reads the settings at the **base** of the change (marked `l
 | --- | --- | --- | --- |
 | `threads` | `MUT_THREADS` | each CPU | The CPUs the work uses |
 | `format` | `MUT_FORMAT` | `text` | The format of the results where a command takes it |
-| `color` | `MUT_COLOR` | `auto` | `auto`, `always` or `never` |
-| `data` | `MUT_DATA` | the repository's `.mutation/data.mt` | The data file |
+| `color` | `MUT_COLOR` | `auto` | `auto`, `always` or `never`; `auto` honours `NO_COLOR`, `CLICOLOR_FORCE`, `FORCE_COLOR` and `CLICOLOR=0` |
+| | `MUT_QUIET` | `0` | `1` (or `true`) prints nothing on stderr but errors, as `--quiet` |
+| `data` | `MUT_DATA` | the repository's `.mutation/store` | The store's folder |
 | `spill` | `MUT_SPILL` | the system's temporary folder | Where work past memory's share is written |
 | `update` | `MUT_UPDATE` | `auto` | Where the installation updates itself (an archive, Homebrew or npm's global install; never one by npx, pnpm, Yarn, Bun or a project, [which](installation.md#updates)), `auto` downloads a newer release in the background, 6 hours after it and its files were published at the earliest (it checks about every 6 hours while you run commands, [which ones](installation.md#updates)), and runs it from then on; `notify` tells of it on stderr once a day; `off` does neither and, from the command after the first that reads it (any command but `--help`), runs the binary you installed; `MUT_UPDATE=off` holds from its command's start ([updates](installation.md#updates)) |
 | | `MUT_CONFIG` | | A settings file read over the user's; it must exist |
