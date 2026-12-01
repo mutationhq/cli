@@ -67,6 +67,13 @@ The summary names the store, the files read and their code's size, the binary an
 - **Slop**: the measures of [SlopCodeBench](https://arxiv.org/abs/2603.24755): *eroded*, the share of the functions' complexity mass in functions of cyclomatic complexity over 10, and *copied*, the share of code lines in near copies.
 - **Quality**, from 0 to 10,000, and its change since the parent commit's build where the store holds it: the geometric mean of five scores, each with what it asks and what it counts (modularity, acyclicity, depth, equality of complexity, redundancy). The weakest is marked `!`.
 - **Fix first**: the weakest score that names files, and up to five files with the points each takes of it. `mutation query structure` gives every cause and its files. `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, `skipped` (`reason`, `language`, `files`), `quality` (the score, the five, the counts, the slop, the files to fix first) and `before`, the parent's score. Formats: `text`, `json`. Exits: 0 1 2 4 130.
+- **Left out**: where the index had to leave part of a file out (a file past the read's bound of size, a name too long for the index, a file that passed a bound of memory or work), the run ends with a warning that names each file and why, at most ten, and exits 4, since answers that would need those parts are incomplete. `--format json` names them in each commit's `left_out` (`entries`, `files` with `index`, `path`, `reason` and `entries`, and `more`); a query whose answer they leave incomplete lists them under its error.
+
+```console
+! 2 entries left out of the index
+  big/x.rs                                                            too_large
+  copy/x.rs                                                           too_large
+```
 
 ## `query`
 
