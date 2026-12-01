@@ -50,7 +50,7 @@ Before writing SQL or openCypher, run `mutation query schema` to see the relatio
 
 ## Rules
 
-- Run `mutation` from inside the repository, or pass `-C <dir>`.
+- Run `mutation` from inside the repository, or name it with `--path <path>` (`-p`).
 - The first command indexes the repository into `.mutation/store`; later ones read only what changed. Don't delete that folder to "refresh" it.
 - Exit 4 means an incomplete answer: say so, and never report it as whole.
 

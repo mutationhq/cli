@@ -12,7 +12,7 @@
 ## run
 
 ```
-mutation run [PATH] [--at REV | --history SPAN]
+mutation run [--at REV | --history SPAN]
 ```
 
 Index a revision (HEAD by default) or a history into `.mutation/store` and tell its files, bytes and languages. `mutation` alone runs it. Every other command indexes what it reads on its own. Formats: `text`, `json` (`mutation-run`, with `languages`).
@@ -39,7 +39,7 @@ The code around targets (keys or paths), ranked within `--budget` tokens (8,000)
 
 ## Global options
 
-`-C DIR`, `--format F`, `--threads N`, `--no-index` (answer from what is indexed, exit 4 past it), `--config FILE`, `--color auto|always|never`, `-q`/`--quiet`/`--silent`, `-v`/`--verbose` (an error's code), `-V`/`--version`.
+`-p`/`--path PATH` (the repository or folder, relative to the current folder), `--format F`, `--threads N`, `--no-index` (answer from what is indexed, exit 4 past it), `--config FILE`, `--color auto|always|never`, `-q`/`--quiet`/`--silent`, `-v`/`--verbose` (an error's code), `-V`/`--version`.
 
 ## Exit codes
 

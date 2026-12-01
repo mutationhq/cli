@@ -6,9 +6,11 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Added
 
-- `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds: the files read and skipped, their bytes, and the five languages with the most bytes as bars. `--format json` writes `mutation-run`, with `languages` (`language`, `files`, `bytes`).
+- `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds, and how long it took: the files read and their code's size, the binary files, the others skipped by their reason (a language not read is named), and the five languages with the most bytes as bars. `--format json` writes `mutation-run`, with `languages` (`language`, `files`, `bytes`) and `skipped` (`reason`, `language`, `files`).
 - `mutation` with no command runs `run`, where it printed an error.
-- `mutation` with no path in a folder without git reads at most 50,000 files and says the run is incomplete (exit 4), so a run in `/` or your home folder stops there; `mutation run PATH` reads a folder whole.
+- `mutation` with no path in a folder without git reads at most 50,000 files and says the run is incomplete (exit 4), so a run in `/` or your home folder stops there; `mutation --path PATH` reads a folder whole.
+- `-p`, `--path PATH` on every command: the repository or folder to work on, relative to the current folder. It replaces `-C DIR` and `run`'s own path.
+- OpenAPI (Swagger) documents in JSON and YAML, SVG and other dialects of JSON, YAML, XML, TOML and INI are read as their format, under their own language; TLC's model configurations (`.cfg`) are read as TLA+.
 - `--silent`, the same as `--quiet`, and `MUT_QUIET=1` for both.
 - `-v`, `--verbose`: an error's line names its code.
 - Under GitHub Actions an error is also written as an `::error::` line.
@@ -17,6 +19,7 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Changed
 
+- A store indexed by an earlier release is built again once, at its first run, so what this release reads better applies to commits already indexed.
 - New output for every command: on a terminal a spinner while it works, then its result in color (`✓ Indexed 6136264 (main) in 0.13s`); through a pipe, in CI or with `TERM=dumb`, plain lines with no animation and no color unless forced (`CLICOLOR_FORCE`, `FORCE_COLOR`, `--color always`); ASCII symbols on a dumb terminal. Data stays on stdout and everything else on stderr.
 - Errors read `✗ <message>` with what is allowed and a fix (`fix: did you mean \`query\`?`), in place of `mutation: <message> (<code>)`; the code stays the exit code and the JSON error's field, and `-v` shows it.
 - `query` in text: on a terminal the table fits its width, its header bold and a long cell cut in its middle; stderr ends with `✓ 51 rows in 0.04s`, or `! partial: …` with its fix, in place of the JSON trailer, which CSV keeps.

@@ -8,7 +8,7 @@ Every command parses its arguments in full and refuses an invalid combination wi
 
 | Option | Meaning |
 | --- | --- |
-| `-C DIR` | Run as if started in `DIR` |
+| `-p`, `--path PATH` | The repository or the folder to work on, relative to the current folder (default `.`) |
 | `--format F` | The format of the output: `text`, `json`, `jsonl`, `csv`, `markdown`, `xml`, as each command allows |
 | `--threads N` | The CPUs the work uses (default: each CPU) |
 | `--no-index` | Answer from what the store holds and never index; exit 4 past it |
@@ -33,15 +33,15 @@ On a terminal, `mutation` shows a spinner while it works and its results in colo
 ## `run`
 
 ```
-mutation run [PATH] [--at REV | --history SPAN]
+mutation run [--at REV | --history SPAN]
 ```
 
-Index a revision (HEAD by default), or each commit of a history, into the repository's store (`.mutation/store`), which every worktree of the repository shares, and tell what it holds. Other commands index what they read on their own; this one fills the store ahead. A commit already indexed is not built again. `mutation` with no command runs it. In a folder without git, `mutation` (or `mutation run`) with no `PATH` reads at most 50,000 files, so a run in `/` or your home folder stops there and says the run is incomplete (exit 4); `mutation run PATH` reads the folder whole.
+Index a revision (HEAD by default), or each commit of a history, into the repository's store (`.mutation/store`), which every worktree of the repository shares, and tell what it holds. Other commands index what they read on their own; this one fills the store ahead. A commit already indexed is not built again. `mutation` with no command runs it. In a folder without git, `mutation` (or `mutation run`) with no `--path` reads at most 50,000 files, so a run in `/` or your home folder stops there and says the run is incomplete (exit 4); `mutation --path PATH` reads the folder whole.
 
 ```console
 $ mutation
 ✓ Indexed 6136264 (main) in 0.13s
-  3 files · 0 skipped · 435 B · .mutation/store
+  3 files · 435 B of code · .mutation/store
   TypeScript  ██████████░░░░░░░░░░   49.7%
   Rust        ████████░░░░░░░░░░░░   41.6%
   Markdown    ██░░░░░░░░░░░░░░░░░░    8.7%
