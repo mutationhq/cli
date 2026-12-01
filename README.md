@@ -22,13 +22,15 @@ npm install --global @mutationhq/cli     # or: brew install mutationhq/tap/mutat
 Then, in any git repository:
 
 ```sh
-mutation                                 # index HEAD: its files, bytes and languages
+mutation                                 # index HEAD and measure it
 ```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/run-dark.svg">
-  <img alt="mutation in spf13/cobra: Indexed adbc881 (main) in 0.19s, 62 files, 4 skipped, 621 kB, and the languages by their share of bytes, Go 82.5%" src="docs/assets/run-light.svg">
+  <img alt="mutation in spf13/cobra: adbc881 (main) is indexed in 0.12s, 62 files and 621 kB of code, Go 82.5% of its bytes; Slop 41.1% eroded and 7.0% copied, Quality 5,130 of 10,000 with its five scores, modularity the weakest, and the five files to fix first" src="docs/assets/run-light.svg">
 </picture>
+
+Under the languages it measures what it indexed: **Slop** (the share of complexity in functions past cyclomatic 10, and of code copied), **Quality** from 0 to 10,000 with the five scores behind it and its change since the parent commit, and the files that cost the weakest score the most. `mutation query structure` gives every cause.
 
 Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64); see [installation](docs/installation.md). Use the `@mutationhq/cli` package, not the unscoped `mutation` one. Installing or using `mutation` means you accept the [Mutation CLI License](LICENSE-BINARY).
 
@@ -54,6 +56,8 @@ mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY langu
 A key is a definition's name, or `PATH#ORDER` where a name has several (`main.rs#3`); a name of none or of several exits 2 and lists them. Rows go to stdout and everything else to stderr, so `mutation query ... | head` and `--format json` (or `jsonl`, `csv`) work in scripts. `mutation query schema` lists what the index holds, and `--print-sql` shows the SQL behind any kind.
 
 The kinds: `find`, `definition`, `outline`, `references`, `callers`, `callees`, `importers`, `impact`, `path`, `diff` (definitions added, removed or changed between two revisions), `search` (names and string literals), `metrics`, `structure` (complexity, coupling and layering rules; exit 3 where a rule decides against), `similar`, `schema`, and `sql` and `cypher` for anything else. Every one is in [commands](docs/commands.md).
+
+`mutation query` with no kind opens a shell, as `psql` or `sqlite3` do: type a kind (`callers refund`), or SQL or openCypher over several lines, ended by `;` or a blank line, with history, Tab completion and `\help`. Statements piped in or given with `-f FILE` run as a batch, the index opened once for all of them. Both index HEAD as they open.
 
 To keep the index current while you or an agent edit, `mutation watch` indexes the worktree on each change, so every query of the worktree reads its latest state at once.
 
@@ -95,7 +99,7 @@ In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/m
 
 On a public repository ([how each picture was made](docs/assets/gallery/SOURCES.md)):
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, measures Quality 4,686 of 10,000 and the files to fix first, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-light.svg"></picture>
 
 > [!TIP]
 > **Prefer it hosted?** [Mutation](https://mutation.sh) runs as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.

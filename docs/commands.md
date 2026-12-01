@@ -40,10 +40,10 @@ Index a revision (HEAD by default), or each commit of a history, into the reposi
 
 ```console
 $ mutation
-✓ adbc881 is indexed in 0.26s  .mutation/store
+✓ adbc881 (main) is indexed in 0.12s                                     .mutation/store
   62 files · 621 kB of code · 1 binary · 3 skipped
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━═════════════─┅┈
-  ━ Go 82.5%  ═ Markdown 16.1%  ─ YAML 1.0%  ┅ Go Checksums 0.2%  ┈ 3 more 0.3%
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ● Go 82.5%  ● Markdown 16.1%  ● YAML 1.0%  ● Go Checksums 0.2%  ● 3 more 0.3%
 
   Metrics
   Slop           41.1% eroded · 7.0% copied                             24 copied groups

@@ -1,6 +1,6 @@
 # Sources of the pictures
 
-Each terminal picture is the real output of `mutation` as built for 0.0.4 on a public repository, cloned from its default branch, run from the clone's root in a pipe with color forced (`CLICOLOR_FORCE=1`, `COLUMNS=100`, `CI=1`, so no update is checked): stdout and stderr together, in the order written, each style drawn in GitHub's light and dark palettes for a `<picture>` element with `prefers-color-scheme`. Times are those of that run on a laptop. Nothing is edited but the `$` line, which shows the command as typed.
+Each terminal picture is the real output of `mutation` as built for 0.0.5 on a public repository, cloned from its default branch, run from the clone's root in a pipe with color forced (`CLICOLOR_FORCE=1`, `COLUMNS=100`, `CI=1`, so no update is checked): stdout and stderr together, in the order written, each style drawn in GitHub's light and dark palettes for a `<picture>` element with `prefers-color-scheme`. Times are those of that run on a laptop. Nothing is edited but the `$` line, which shows the command as typed.
 
 ## The commands
 
