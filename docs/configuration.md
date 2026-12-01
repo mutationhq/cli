@@ -32,8 +32,8 @@ An invalid file never stops a command: the defaults apply, and `mutation config 
 `mutation config show` reads the file at HEAD, at `--at REV`, or at `--settings REV` (marked `pinned`, as CI pins the target branch's tip; otherwise `local`), and prints its revision, path and SHA-256 with each key's origin.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/config-dark.svg">
-  <img alt="mutation config show in spf13/cobra, which has no mutation.yml: each repository key and each machine key with its value and its origin, all defaults" src="assets/config-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/config-0.0.5-dark.svg">
+  <img alt="mutation config show in spf13/cobra, which has no mutation.yml: each repository key and each machine key with its value and its origin, all defaults" src="assets/config-0.0.5-light.svg">
 </picture>
 
 ## The machine's settings

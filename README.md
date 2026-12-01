@@ -1,9 +1,10 @@
 <h1 align="center">Mutation CLI</h1>
 
-<p align="center"><b>Index your repository into a code graph, then ask it how your code connects.</b></p>
+<p align="center"><b>Index your repository into a code graph, measure its quality, then ask it how your code connects.</b></p>
 
 <p align="center">
   <a href="#install">Install</a> ·
+  <a href="#measure-your-code">Measure</a> ·
   <a href="#ask-your-code">Ask your code</a> ·
   <a href="#use-it-with-coding-agents">Agents</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -11,7 +12,7 @@
   <a href="#license">License</a>
 </p>
 
-`mutation` reads a git repository (or a folder) offline, with Mutation's own parsers, into a code graph of definitions, references, calls, imports and metrics, and answers from it for you, your scripts and your coding agents: who calls this, what depends on it, how one function reaches another, the code around a target within a token budget, or any question in SQL or openCypher.
+`mutation` reads a git repository (or a folder) offline, with Mutation's own parsers, into a code graph of definitions, references, calls, imports and metrics, measures how healthy its structure is, and answers from it for you, your scripts and your coding agents: who calls this, what depends on it, how one function reaches another, the code around a target within a token budget, or any question in SQL or openCypher.
 
 ## Install
 
@@ -25,16 +26,24 @@ Then, in any git repository:
 mutation                                 # index HEAD and measure it
 ```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/run-dark.svg">
-  <img alt="mutation in spf13/cobra: adbc881 (main) is indexed in 0.12s, 62 files and 621 kB of code, Go 82.5% of its bytes; Slop 41.1% eroded and 7.0% copied, Quality 5,130 of 10,000 with its five scores, modularity the weakest, and the five files to fix first" src="docs/assets/run-light.svg">
-</picture>
-
-Under the languages it measures what it indexed: **Slop** (the share of complexity in functions past cyclomatic 10, and of code copied), **Quality** from 0 to 10,000 with the five scores behind it and its change since the parent commit, and the files that cost the weakest score the most. `mutation query structure` gives every cause.
-
 Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64); see [installation](docs/installation.md). Use the `@mutationhq/cli` package, not the unscoped `mutation` one. Installing or using `mutation` means you accept the [Mutation CLI License](LICENSE-BINARY).
 
 **Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours while you use it and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends.
+
+## Measure your code
+
+`mutation` indexes HEAD, then measures what it read, from the index alone:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/run-0.0.5-dark.svg">
+  <img alt="mutation in spf13/cobra: adbc881 (main) is indexed in 0.12s, 62 files and 621 kB of code, Go 82.5% of its bytes; Slop 41.1% eroded and 7.0% copied, Quality 5,130 of 10,000 with its five scores, modularity the weakest, and the five files to fix first" src="docs/assets/run-0.0.5-light.svg">
+</picture>
+
+- **Slop**: how much of the code has eroded into functions past cyclomatic complexity 10, and how much of it is copied (near copies, renamed ones too, in groups).
+- **Quality**: one score from 0 to 10,000, the geometric mean of five: modularity (dependencies stay within folders), acyclicity, depth of dependency chains, equality of complexity, and redundancy (dead and copied code). Its change since the parent commit is shown where the store holds it; the weakest score is marked `!`.
+- **Fix first**: the weakest score that names files, and the five files that cost it the most.
+
+`mutation query structure` gives every cause and its files, and holds rules in CI (scores' floors, complexity, layers, boundaries; exit 3 where one decides against); `--at main..HEAD` tells what a branch made worse. `mutation run --format json` writes all of it for a script.
 
 ## Ask your code
 
@@ -49,8 +58,8 @@ mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY langu
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/query-dark.svg">
-  <img alt="mutation query impact ExecuteC --rows 10 in spf13/cobra: the definitions that depend on ExecuteC, hop by hop, then a partial line: 10 rows given, --rows N gives more" src="docs/assets/query-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/query-0.0.5-dark.svg">
+  <img alt="mutation query impact ExecuteC --rows 10 in spf13/cobra: the definitions that depend on ExecuteC, hop by hop, then a partial line: 10 rows given, --rows N gives more" src="docs/assets/query-0.0.5-light.svg">
 </picture>
 
 A key is a definition's name, or `PATH#ORDER` where a name has several (`main.rs#3`); a name of none or of several exits 2 and lists them. Rows go to stdout and everything else to stderr, so `mutation query ... | head` and `--format json` (or `jsonl`, `csv`) work in scripts. `mutation query schema` lists what the index holds, and `--print-sql` shows the SQL behind any kind.
@@ -71,8 +80,8 @@ mutation install agent
 It writes the [`mutation` skill](skills/mutation/SKILL.md) into each agent's skills folder and a marked block of lines into `AGENTS.md` (imported by `CLAUDE.md` for Claude Code); running it again, upgrading or `--remove` touches only its own. It changes no agent settings. The skill teaches an agent to understand the code with `query` and `context` before it edits.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/context-dark.svg">
-  <img alt="mutation context HasParent --budget 130 in spf13/cobra: the target's code and its first caller's, cut at the budget, as Markdown, then 114 of 130 tokens, partial: budget" src="docs/assets/context-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/context-0.0.5-dark.svg">
+  <img alt="mutation context HasParent --budget 130 in spf13/cobra: the target's code and its first caller's, cut at the budget, as Markdown, then 114 of 130 tokens, partial: budget" src="docs/assets/context-0.0.5-light.svg">
 </picture>
 
 To install the skill for every project instead, in the open [Agent Skills](https://agentskills.io) format:
@@ -89,17 +98,17 @@ In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/m
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
-  <img alt="How Mutation works: your repository is read by Lingua into a code graph in .mutation/store; query, context, watch and the agents' skill read it, for you, your CI and your coding agents" src="docs/assets/how-it-works-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-0.0.5-dark.svg">
+  <img alt="How Mutation works: your repository is read by Mutation's own parsers into a code graph in .mutation/store; query, context, watch and the agents' skill read it, for you, your CI and your coding agents" src="docs/assets/how-it-works-0.0.5-light.svg">
 </picture>
 
-`mutation` is built on **Lingua**, Mutation's own lexers and parsers; it does not use tree-sitter. Files stream through it once into the store, `.mutation/store` in your repository, which its worktrees share: each commit's definitions, references, calls, imports, metrics and history. Every command answers from the store, never by reading the source again, so the same question at the same revision gets the same answer for each caller, and a commit already indexed is never built again.
+`mutation` reads code with its own lexers and parsers; it does not use tree-sitter. Files stream through it once into the store, `.mutation/store` in your repository, which its worktrees share: each commit's definitions, references, calls, imports, metrics and history. Every command answers from the store, never by reading the source again, so the same question at the same revision gets the same answer for each caller, and a commit already indexed is never built again.
 
 **Languages.** The code graph, with calls and impact, for Rust, Go, TypeScript, JavaScript, Python, Java, Kotlin, C, C++, Objective-C, C#, Swift, PHP, Ruby, shell scripts (sh, Bash, zsh), SQL, openCypher and Protobuf. Some support for 200+ more.
 
 On a public repository ([how each picture was made](docs/assets/gallery/SOURCES.md)):
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, measures Quality 4,686 of 10,000 and the files to fix first, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-0.0.5-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, measures Quality 4,686 of 10,000 and the files to fix first, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-0.0.5-light.svg"></picture>
 
 > [!TIP]
 > **Prefer it hosted?** [Mutation](https://mutation.sh) runs as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.
