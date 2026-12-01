@@ -16,6 +16,7 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - `--silent`, the same as `--quiet`, and `MUT_QUIET=1` for both.
 - `-v`, `--verbose`: an error's line names its code.
 - Under GitHub Actions an error is also written as an `::error::` line.
+- `mutation query` without a kind: a shell at a terminal, with history, Ctrl-R search, Tab completion and meta commands (`\help`, `\q`, `\timing`, `\format`, `\x`, `\at`, `\d`); with stdin through a pipe or `-f FILE`, a batch of statements. A statement is a kind's words or SQL or openCypher text ending with `;`, all answered on the index opened once; the exit is the worst of the statements'.
 
 ## [0.0.3] - 2026-11-30
 

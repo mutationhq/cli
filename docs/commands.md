@@ -68,7 +68,7 @@ The summary names the store, the files read and their code's size, the binary an
 - **Quality**, from 0 to 10,000, and its change since the parent commit's build where the store holds it: the geometric mean of five scores, each with what it asks and what it counts (modularity, acyclicity, depth, equality of complexity, redundancy). The weakest is marked `!`.
 - **Fix first**: the weakest score that names files, and up to five files with the points each takes of it. `mutation query structure` gives every cause and its files. `--format json` writes one `mutation-run` document: each commit, `languages` (`language`, `title`, `files`, `bytes`) of the last, `skipped` (`reason`, `language`, `files`), `quality` (the score, the five, the counts, the slop, the files to fix first) and `before`, the parent's score. Formats: `text`, `json`. Exits: 0 1 2 4 130.
 
-## `query <kind>`
+## `query`
 
 ```
 mutation query <kind> ... [--at REV|A..B|worktree] [--rows N] [--exact] [--print-sql]
@@ -102,6 +102,37 @@ mutation query find refund
 mutation query callers run --format json
 mutation query diff --at main..HEAD
 mutation query sql 'SELECT path, name FROM definitions WHERE label = $1' --param Function
+```
+
+### The shell and batches
+
+```
+mutation query [-f FILE|-]
+```
+
+Without a kind, `query` reads statements and answers each in turn, the index opened once for all of them:
+
+- **The shell**: `mutation query` at a terminal. Type a statement at `mutation> `; a statement over several lines continues at `   ...> `. Tab completes kinds, flags, meta commands, relations and columns; the history is kept between sessions and Ctrl-R searches it. Ctrl-C clears the line or stops the statement that runs, Ctrl-D or `\q` ends the shell.
+- **A batch**: statements from stdin (`mutation query < checks.sql`, `... | mutation query`) or from a file (`-f checks.sql`, `-f -` for stdin). A statement that fails prints its error and the next one runs; the exit is the worst of the statements' exits.
+
+A statement is either a kind with its arguments, as you would type them after `mutation query` (`callers refund --rows 5`, one line), or SQL or openCypher text, which runs to the end of a line that ends with `;`. A line that starts with `SELECT`, `WITH` or `VALUES` is SQL, one that starts with `MATCH`, `OPTIONAL`, `UNWIND`, `RETURN` or `CALL` is openCypher, and `sql ...` or `cypher ...` with unquoted text says which. Lines that start with `--` or `//` are comments.
+
+| Meta command | What it does |
+| --- | --- |
+| `\help` | Lists the meta commands |
+| `\q` | Quits |
+| `\timing [on\|off]` | Shows each answer's time, or not |
+| `\format FORMAT` | The format of the next answers: `text`, `json`, `jsonl`, `csv` |
+| `\x [on\|off]` | Shows each row as a record, one line a column |
+| `\at [REV\|worktree]` | The revision statements read when they give no `--at`; alone, HEAD again |
+| `\d [NAME]` | The relations of the index, or the columns of one |
+
+In text, answers are kept apart by a blank line. With `--format json` or `jsonl`, each statement writes its own documents, and each line that holds a JSON object starts with `"statement": N`, the statement's number, an error's line too.
+
+```sh
+mutation query
+mutation query -f checks.sql --format jsonl
+printf 'callers refund\nSELECT name FROM definitions\nORDER BY name;\n' | mutation query
 ```
 
 ## `context`
