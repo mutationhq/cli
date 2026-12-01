@@ -6,7 +6,7 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Added
 
-- `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds, and how long it took: the files read and their code's size, the binary files, the others skipped by their reason (a language not read is named), and the five languages with the most bytes as bars. `--format json` writes `mutation-run`, with `languages` (`language`, `files`, `bytes`) and `skipped` (`reason`, `language`, `files`).
+- `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds, and how long it took: the store, the files read and their code's size, the binary and the skipped files, and the five languages with the most bytes, their shares in one bar. `--format json` writes `mutation-run`, with `languages` (`language`, `title`, `files`, `bytes`) and `skipped` (`reason`, `language`, `files`).
 - `mutation` with no command runs `run`, where it printed an error.
 - `mutation` with no path in a folder without git reads at most 50,000 files and says the run is incomplete (exit 4), so a run in `/` or your home folder stops there; `mutation --path PATH` reads a folder whole.
 - `-p`, `--path PATH` on every command: the repository or folder to work on, relative to the current folder. It replaces `-C DIR` and `run`'s own path.
