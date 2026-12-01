@@ -4,8 +4,6 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
-## [0.0.4] - 2026-12-01
-
 ### Added
 
 - `mutation run`: indexes HEAD (or `--at REV`, or `--history SPAN`) into the store and tells what it holds, and how long it took: the store, the files read and their code's size, the binary and the skipped files, and the five languages with the most bytes, their shares in one bar. `--format json` writes `mutation-run`, with `languages` (`language`, `title`, `files`, `bytes`) and `skipped` (`reason`, `language`, `files`).
