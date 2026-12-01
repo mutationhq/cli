@@ -57,6 +57,34 @@ mutation context run --budget 4000       # the code around it, for an agent
 mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY language'
 ```
 
+Any other question is SQL or openCypher over the same graph. The definitions called most, in SQL:
+
+```console
+$ mutation query sql 'SELECT d.name, d.path, COUNT(*) AS callers
+    FROM calls c JOIN definitions d ON d.path = c.callee_path AND d."order" = c.callee_order
+    GROUP BY d.name, d.path ORDER BY callers DESC LIMIT 3'
+name            path             callers
+executeCommand  command_test.go  306
+Flags           command.go       190
+AddCommand      command.go       138
+✓ 3 rows in 0.03s
+```
+
+What calls `ExecuteC`, in openCypher:
+
+```console
+$ mutation query cypher "MATCH (a:Definition)-[:CALLS]->(b:Definition {name: 'ExecuteC'}) RETURN a.name, a.path"
+a.name                             a.path
+Execute                            command.go
+ExecuteContextC                    command.go
+ExecuteC                           command.go
+executeCommandC                    command_test.go
+TestCompletionDoesNotMutateOsArgs  completions_test.go
+✓ 5 rows in 0.00s
+```
+
+`mutation query schema` lists every relation and column, and the graph's labels and kinds.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/query-0.0.5-dark.svg">
   <img alt="mutation query impact ExecuteC --rows 10 in spf13/cobra: the definitions that depend on ExecuteC, hop by hop, then a partial line: 10 rows given, --rows N gives more" src="docs/assets/query-0.0.5-light.svg">
@@ -105,10 +133,6 @@ In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/m
 `mutation` reads code with its own lexers and parsers; it does not use tree-sitter. Files stream through it once into the store, `.mutation/store` in your repository, which its worktrees share: each commit's definitions, references, calls, imports, metrics and history. Every command answers from the store, never by reading the source again, so the same question at the same revision gets the same answer for each caller, and a commit already indexed is never built again.
 
 **Languages.** The code graph, with calls and impact, for Rust, Go, TypeScript, JavaScript, Python, Java, Kotlin, C, C++, Objective-C, C#, Swift, PHP, Ruby, shell scripts (sh, Bash, zsh), SQL, openCypher and Protobuf. Some support for 200+ more.
-
-On a public repository ([how each picture was made](docs/assets/gallery/SOURCES.md)):
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/tokio-0.0.5-dark.svg"><img alt="tokio-rs/tokio: mutation indexes 878 files, 93.9% Rust by bytes, measures Quality 4,686 of 10,000 and the files to fix first, then mutation query sql counts its files by language" src="docs/assets/gallery/tokio-0.0.5-light.svg"></picture>
 
 > [!TIP]
 > **Prefer it hosted?** [Mutation](https://mutation.sh) runs as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.

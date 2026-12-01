@@ -11,13 +11,6 @@ Each terminal picture is the real output of `mutation` as built for 0.0.5 on a p
 - `context`: `mutation context HasParent --budget 130`
 - `config`: `mutation config show`
 
-## Tokio at a glance
-
-`gallery/tokio-0.0.5-*.svg`: [tokio-rs/tokio](https://github.com/tokio-rs/tokio) at `bc38d827d2c0745120683e5e6a4e7fa2c4d32f98`.
-
-- `mutation`
-- `mutation query sql "SELECT language, COUNT(*) AS files FROM files GROUP BY language ORDER BY files DESC LIMIT 6"`
-
 ## How it works
 
 `docs/assets/how-it-works-0.0.5-*.svg` is a drawing, not an output: a repository read by Mutation's own parsers into the store, and what reads the store (`query`, `context`, `watch`, the agents' skill from `mutation install agent`).
