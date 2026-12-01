@@ -19,7 +19,6 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Changed
 
-- A store indexed by an earlier release is built again once, at its first run, so what this release reads better applies to commits already indexed.
 - New output for every command: on a terminal a spinner while it works, then its result in color (`✓ Indexed 6136264 (main) in 0.13s`); through a pipe, in CI or with `TERM=dumb`, plain lines with no animation and no color unless forced (`CLICOLOR_FORCE`, `FORCE_COLOR`, `--color always`); ASCII symbols on a dumb terminal. Data stays on stdout and everything else on stderr.
 - Errors read `✗ <message>` with what is allowed and a fix (`fix: did you mean \`query\`?`), in place of `mutation: <message> (<code>)`; the code stays the exit code and the JSON error's field, and `-v` shows it.
 - `query` in text: on a terminal the table fits its width, its header bold and a long cell cut in its middle; stderr ends with `✓ 51 rows in 0.04s`, or `! partial: …` with its fix, in place of the JSON trailer, which CSV keeps.
