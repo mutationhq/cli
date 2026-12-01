@@ -18,8 +18,6 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - Under GitHub Actions an error is also written as an `::error::` line.
 - `mutation query` without a kind: a shell at a terminal, with history, Ctrl-R search, Tab completion and meta commands (`\help`, `\q`, `\timing`, `\format`, `\x`, `\at`, `\d` or `\t`, `\index on|off`); with stdin through a pipe or `-f FILE`, a batch of statements. Both index HEAD once as they open (not with `--no-index`), and again before a statement where HEAD moved. A statement is a kind's words, or SQL or openCypher text ending with `;` or a blank line, all answered on the index opened once; a batch exits the worst of its statements', the shell 0.
 
-## [0.0.3] - 2026-11-30
-
 ### Changed
 
 - A folder's or a repository's metrics leave out the files no metric is of (binary files, data, markup, prose, configuration), so a sum is partial only where some code was not measured.
@@ -31,17 +29,25 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - `install hooks`: its help says what the hook does today, letting every push or commit through until verify is built.
 - `config validate`, `config init` and `install` tell their result on stderr (`✓ mutation.yml is valid`, `✓ Wrote …`, `· Kept …`), and stdout carries data alone.
 - `mutation --version` on a terminal adds the platform, the installation and the update's setting on a second line; through a pipe it stays `mutation X.Y.Z`.
+
+### Removed
+
+- `mutation index`: `mutation run` takes its arguments.
+- `mutation verify`, its `--output` flag and the formats `sarif`, `codeclimate` and `html`, which a build answered with exit 5: they return when verification is built.
+### Fixed
+
+- `query`: a join from calls, uses or references to `definitions` on its key looks up one definition a row, where it read the target's whole file and stopped incomplete on a repository of a few thousand files.
+
+## [0.0.3] - 2026-11-30
+
+### Changed
+
 - One way of updating for the archives, Homebrew and npm's global install: `mutation` keeps verified releases in your own folder of versions and runs the newest, and never writes the files your installer put in place. It looks for a release about every 6 hours, takes one 6 hours after it is published, and never updates in CI or where an administrator turned updates off for the machine. A version from the folder never runs as root or from a folder another account can write ([installation](docs/installation.md#updates)).
 - The npm launcher only starts its own platform package's binary, and installs nothing.
 - Homebrew installs now update themselves like the others; `brew upgrade` keeps working.
 - An update takes the version, the archive's name and its checksum from the signed `SHA256SUMS` alone, and downloads each file by the id of the very upload whose time it waited for. A downloaded version's SHA-256 is checked again whenever its file's size, times or (on Linux and macOS) inode have changed since its last check. `update: off` in `config.yml` is recorded by every command that reads it, `mutation --version` among them. CI is also recognized on Jenkins without a configured URL, TeamCity, Bitbucket Pipelines and other services. The administrator's file counts as absent only where root owns the folders above it.
 - The npm launcher runs its platform package only at the exact version it declares, and under Yarn Plug'n'Play only the dependency Yarn gives it; it waits for the binary on Ctrl+Break on Windows.
 - Installations by pnpm, Yarn or Bun, global ones included, never update themselves: their package manager chooses the version. Of the installs under `node_modules`, only npm's global install updates itself.
-
-### Removed
-
-- `mutation index`: `mutation run` takes its arguments.
-- `mutation verify`, its `--output` flag and the formats `sarif`, `codeclimate` and `html`, which a build answered with exit 5: they return when verification is built.
 
 ### Legal
 
