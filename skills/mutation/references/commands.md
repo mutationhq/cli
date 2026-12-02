@@ -33,9 +33,9 @@ mutation context [TARGET...] [--at REV|worktree] [--budget N] [--depth N]
 
 The code around targets (keys or paths), ranked within `--budget` tokens (8,000) up to `--depth` hops (2); without a target, the worktree's changes. Formats: `markdown`, `xml`, `json`. A target past the budget exits 4 (`over_budget`).
 
-## watch
+## studio
 
-`mutation watch` indexes the worktree on each change until stopped, so `--at worktree` reads its latest state at once. `--format jsonl` writes one JSON line an event (`indexed`, `idle`, `synced`, `rescan`, `error`).
+`mutation studio` opens the studio in the browser and indexes the folders it holds on each change until stopped, so every read of their worktrees takes their latest state at once. One runs per user, in its own terminal. `mutation studio --no-open --format jsonl` writes one JSON line an event (`indexed`, `idle`, `synced`, `rescan`, `error`).
 
 ## Global options
 

@@ -96,7 +96,7 @@ The kinds: `find`, `definition`, `outline`, `references`, `callers`, `callees`, 
 
 `mutation query` with no kind opens a shell, as `psql` or `sqlite3` do: type a kind (`callers refund`), or SQL or openCypher over several lines, ended by `;` or a blank line, with history, Tab completion and `\help`. Statements piped in or given with `-f FILE` run as a batch, the index opened once for all of them. Both index HEAD as they open.
 
-To keep the index current while you or an agent edit, `mutation watch` indexes the worktree on each change, so every query of the worktree reads its latest state at once.
+To keep the index current while you or an agent edit, `mutation studio` indexes the worktree on each change, so every query of the worktree reads its latest state at once, and opens its pages in your browser.
 
 ## Use it with coding agents
 
@@ -156,7 +156,7 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 
 In a script, 0 and 4 are completed runs; 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
 
-- [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `watch`, `mcp`, `config`, `install`, `completions`, and every flag and format.
+- [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `studio`, `mcp`, `config`, `install`, `completions`, and every flag and format.
 - [MCP](docs/mcp.md): `mutation mcp` registered with Claude Code, Codex, Cursor or another client, its tools and what a session reaches.
 - [Configuration](docs/configuration.md): the repository's `mutation.yml` and the machine's `config.yml` and `MUT_*` variables.
 - [Exit codes](docs/exit-codes.md), [installation and updates](docs/installation.md), [verifying releases](docs/verifying-releases.md), [changelog](CHANGELOG.md).

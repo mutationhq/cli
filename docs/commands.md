@@ -151,23 +151,25 @@ mutation context [TARGET...] [--at REV|worktree] [--budget N] [--depth N]
 
 Give the code around targets for an agent, as Markdown with each excerpt's path and original lines, within a budget of tokens (8,000 by default; tokens estimated as UTF-8 bytes divided by 4), up to `--depth` hops (2 by default). A target is a definition's key or a file's path; without one, the worktree's changes against HEAD. stderr tells the tokens it holds (`✓ 3,104 of 8,000 tokens · complete`). A target past the budget exits 4 (`over_budget`) with the targets' places alone. Formats: `markdown`, `xml`, `json`. Exits: 0 1 2 4 130.
 
-## `watch`
+## `studio`
 
 ```
-mutation watch [--rescan MS] [--no-events]
+mutation studio [FOLDER...] [--no-open] [--rescan MS] [--no-events]
 ```
 
-Index the worktree each time it changes, until you stop it, so `mutation query --at worktree` in any other process reads its latest state at once. One `watch` serves one worktree; a second exits 2 (`conflict`).
+Open the studio: your repositories' pages in the browser, served on this machine alone (`127.0.0.1`, behind a token the link carries), and the indexer of the folders it holds. It runs in the foreground until you stop it. One studio runs per user; a second start prints the first's link and exits 2 (`conflict`). The link opens in your browser on macOS and Windows; on Linux, over SSH, in CI or with `--no-open` it is printed.
 
-What wakes it: a change of a file it reads (tracked, or untracked and not ignored), of `HEAD`, of git's index or of the refs. Changes made during a build are the next build's. Where the platform's file events are off (`--no-events`) or fail, it rescans every `--rescan` milliseconds (2,000).
+It holds the folders you name (by default the current folder's repository) and each one its pages open. Each folder's worktree is indexed each time it changes, so `mutation query`, `context` and agents in any other process read its latest state at once, without indexing it themselves. What wakes it: a change of a file it reads (tracked, or untracked and not ignored), of `HEAD`, of git's index or of the refs. Changes made during a build are the next build's. Where the platform's file events are off (`--no-events`) or fail, it rescans every `--rescan` milliseconds (2,000).
 
-In text it writes a line an update (`✓ Indexed +12.4s · 2 files in 0.21s`: the time since the watch began, the files the update wrote and its time). With `--format jsonl` it writes one JSON line an event: `indexed` (with `seq`, the state's `input`, its `completeness` and what the build did), `idle`, `synced`, `rescan` and `error`; on Ctrl-C the trailer `{"end":true,...}`, so a reader knows the stream ended whole. An error of one build is an event, and the watch goes on.
+Press `q` or Ctrl-C to stop it: while pages are open it lists them and asks first (`y`, or Ctrl-C again, stops).
 
-Exits: 130 when interrupted, 0 when the reader of its output closes it, 1 when it cannot watch, 2 for a usage error or a second watch.
+In text it writes a line an update (`✓ Indexed app +12.4s · 2 files in 0.21s`: the folder, the time since the studio began, the files the update wrote and its time). With `--format jsonl` it writes one JSON line an event: `indexed` (with `seq`, the state's `input`, its `completeness` and what the build did), `idle`, `synced`, `rescan` and `error`; on Ctrl-C the trailer `{"end":true,...}`, so a reader knows the stream ended whole. An error of one build is an event, and the studio goes on.
+
+Exits: 130 when interrupted, 0 when stopped with `q` or when the reader of its output closes it, 1 when it cannot watch, 2 for a usage error, a second studio, or a folder another user's studio holds.
 
 ```sh
 # Print each state's number and the files its build wrote
-mutation watch --format jsonl | jq -r --unbuffered 'select(.event == "indexed") | "\(.seq) \(.build.written)"'
+mutation studio --no-open --format jsonl | jq -r --unbuffered 'select(.event == "indexed") | "\(.seq) \(.build.written)"'
 ```
 
 ## `mcp`

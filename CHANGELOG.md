@@ -6,9 +6,13 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Added
 
+- `mutation studio`: one per user, in the foreground of its terminal, it indexes the folders it holds on each change and serves their pages on `127.0.0.1`, behind a token its link carries; the link opens in the browser on macOS and Windows and is printed on Linux, over SSH, in CI or with `--no-open`. `q` or Ctrl-C stops it, asking first while pages are open; a second start prints the first's link.
+
 - `mutation mcp`: a Model Context Protocol server over stdio for a coding agent's session, offline and in its own process. Its tools are `code` (`find`, `callers`, `callees`, `references`, `impact`, `path`, `changed`), `context`, `quality` and `query` (SQL, openCypher, or `schema` for the catalog), each answered as the command's JSON document; an answer past 128 KiB is cut by whole rows and marked `{"incomplete": "size", "cut": N}`. A call reads the worktree by default, indexing what changed within the call, and a client's cancellation stops it. A session reaches its client's roots, else the folder it started in. Register it with `claude mcp add mutation -- mutation mcp`, `codex mcp add mutation -- mutation mcp`, or Cursor's `.cursor/mcp.json` ([MCP](docs/mcp.md)); the Claude Code plugin declares it.
 
 ### Changed
+
+- `mutation watch` is replaced by the studio: `mutation studio --no-open --format jsonl` writes the same events, `sync` lines on stdin included. The hidden `--workflow` and `--probes` are gone.
 
 - Every command reads the worktree by default, the files as they are on disk: `run`, `query` and its kinds, `context`, the query shell and its `\at`. `--at HEAD`, a commit or `A..B` reads commits. `mutation run` builds HEAD first, then the worktree as its update, and its quality's change is counted since HEAD (`✓ The worktree of b8c57d1 (main) is indexed`); `run --at HEAD` and `--history` read commits alone. `query diff` compares the worktree with HEAD by default. A bare repository reads HEAD, a folder without git itself, as before.
 - Ctrl-C in the query shell stops a statement's indexing too, not only its reads.
@@ -33,6 +37,8 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Changed
 
+- `mutation watch` is replaced by the studio: `mutation studio --no-open --format jsonl` writes the same events, `sync` lines on stdin included. The hidden `--workflow` and `--probes` are gone.
+
 - A folder's or a repository's metrics leave out the files no metric is of (binary files, data, markup, prose, configuration), so a sum is partial only where some code was not measured.
 - New output for every command: on a terminal a spinner while it works, then its result in color (`✓ Indexed 6136264 (main) in 0.13s`); through a pipe, in CI or with `TERM=dumb`, plain lines with no animation and no color unless forced (`CLICOLOR_FORCE`, `FORCE_COLOR`, `--color always`); ASCII symbols on a dumb terminal. Data stays on stdout and everything else on stderr.
 - Errors read `✗ <message>` with what is allowed and a fix (`fix: did you mean \`query\`?`), in place of `mutation: <message> (<code>)`; the code stays the exit code and the JSON error's field, and `-v` shows it.
@@ -54,6 +60,8 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 ## [0.0.3] - 2026-11-30
 
 ### Changed
+
+- `mutation watch` is replaced by the studio: `mutation studio --no-open --format jsonl` writes the same events, `sync` lines on stdin included. The hidden `--workflow` and `--probes` are gone.
 
 - One way of updating for the archives, Homebrew and npm's global install: `mutation` keeps verified releases in your own folder of versions and runs the newest, and never writes the files your installer put in place. It looks for a release about every 6 hours, takes one 6 hours after it is published, and never updates in CI or where an administrator turned updates off for the machine. A version from the folder never runs as root or from a folder another account can write ([installation](docs/installation.md#updates)).
 - The npm launcher only starts its own platform package's binary, and installs nothing.
