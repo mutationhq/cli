@@ -4,6 +4,10 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+### Added
+
+- `mutation mcp`: a Model Context Protocol server over stdio for a coding agent's session, offline and in its own process. Its tools are `code` (`find`, `callers`, `callees`, `references`, `impact`, `path`, `changed`), `context`, `quality` and `query` (SQL, openCypher, or `schema` for the catalog), each answered as the command's JSON document; an answer past 128 KiB is cut by whole rows and marked `{"incomplete": "size", "cut": N}`. A call reads the worktree by default, indexing what changed within the call, and a client's cancellation stops it. A session reaches its client's roots, else the folder it started in. Register it with `claude mcp add mutation -- mutation mcp`, `codex mcp add mutation -- mutation mcp`, or Cursor's `.cursor/mcp.json` ([MCP](docs/mcp.md)); the Claude Code plugin declares it.
+
 ### Changed
 
 - Every command reads the worktree by default, the files as they are on disk: `run`, `query` and its kinds, `context`, the query shell and its `\at`. `--at HEAD`, a commit or `A..B` reads commits. `mutation run` builds HEAD first, then the worktree as its update, and its quality's change is counted since HEAD (`✓ The worktree of b8c57d1 (main) is indexed`); `run --at HEAD` and `--history` read commits alone. `query diff` compares the worktree with HEAD by default. A bare repository reads HEAD, a folder without git itself, as before.

@@ -13,7 +13,8 @@
       "homepage": "https://mutation.sh",
       "license": "MIT",
       "strict": false,
-      "skills": ["./skills/mutation"]
+      "skills": ["./skills/mutation"],
+      "mcpServers": "./.mcp.json"
     }
   ]
 }

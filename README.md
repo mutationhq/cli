@@ -112,6 +112,8 @@ It writes the [`mutation` skill](skills/mutation/SKILL.md) into each agent's ski
   <img alt="mutation context HasParent --budget 130 in spf13/cobra: the target's code and its first caller's, cut at the budget, as Markdown, then 114 of 130 tokens, partial: budget" src="docs/assets/context-0.0.5-light.svg">
 </picture>
 
+For an agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io), `mutation mcp` serves the same answers as tools (`code`, `context`, `quality`, `query`) over stdio: `claude mcp add mutation -- mutation mcp`, `codex mcp add mutation -- mutation mcp`, and Cursor's and other clients' own files in [MCP](docs/mcp.md).
+
 To install the skill for every project instead, in the open [Agent Skills](https://agentskills.io) format:
 
 | Agent | Install |
@@ -154,7 +156,8 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 
 In a script, 0 and 4 are completed runs; 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
 
-- [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `watch`, `config`, `install`, `completions`, and every flag and format.
+- [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `watch`, `mcp`, `config`, `install`, `completions`, and every flag and format.
+- [MCP](docs/mcp.md): `mutation mcp` registered with Claude Code, Codex, Cursor or another client, its tools and what a session reaches.
 - [Configuration](docs/configuration.md): the repository's `mutation.yml` and the machine's `config.yml` and `MUT_*` variables.
 - [Exit codes](docs/exit-codes.md), [installation and updates](docs/installation.md), [verifying releases](docs/verifying-releases.md), [changelog](CHANGELOG.md).
 

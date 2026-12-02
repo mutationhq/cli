@@ -170,6 +170,14 @@ Exits: 130 when interrupted, 0 when the reader of its output closes it, 1 when i
 mutation watch --format jsonl | jq -r --unbuffered 'select(.event == "indexed") | "\(.seq) \(.build.written)"'
 ```
 
+## `mcp`
+
+```
+mutation mcp
+```
+
+Serve the index to one coding agent's session: a Model Context Protocol server on stdin and stdout, until stdin closes. Its tools are `code`, `context`, `quality` and `query`, each answered as the command's JSON document within 128 KiB. A session reads its client's roots alone, else the folder it started in. Registering it with Claude Code, Codex or Cursor, and its tools, are in [MCP](mcp.md). `--format` is refused: stdout carries the protocol alone. Exits: 0 1 2 130.
+
 ## `config`
 
 | Subcommand | What it does | Exits |
