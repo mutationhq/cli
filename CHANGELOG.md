@@ -6,6 +6,9 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ### Changed
 
+- Every command reads the worktree by default, the files as they are on disk: `run`, `query` and its kinds, `context`, the query shell and its `\at`. `--at HEAD`, a commit or `A..B` reads commits. `mutation run` builds HEAD first, then the worktree as its update, and its quality's change is counted since HEAD (`✓ The worktree of b8c57d1 (main) is indexed`); `run --at HEAD` and `--history` read commits alone. `query diff` compares the worktree with HEAD by default. A bare repository reads HEAD, a folder without git itself, as before.
+- Ctrl-C in the query shell stops a statement's indexing too, not only its reads.
+
 - `mutation run` names what the index left out: where it had to leave part of a file out, the run ends with `! N entries left out of the index` and each file with its reason (`too_large`, `key`, `memory`, ...), at most ten, in place of an error whose fix pointed to JSON that did not name them; it still exits 4. `--format json` gives each commit `left_out`, and a query incomplete for the same reason lists the files under its error.
 
 ## [0.0.5] - 2026-12-01
