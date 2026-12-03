@@ -165,7 +165,7 @@ Press `q` or Ctrl-C to stop it: while pages are open it lists them and asks firs
 
 Its pages:
 
-- **Folders**: the folders it holds, each with its watch (watching, with the time and revision of its last state; building; or failed, with the reason), and a field to open another folder by its absolute path, which the studio then holds and watches.
+- **Folders**: the folders it holds, each with its watch (watching, with its last build since the page opened: its time, files and duration, or its error; or failed, with the reason), and a field to open another folder by its absolute path, which the studio then holds and watches.
 - **A folder**: the revision its views read (the worktree by default, `HEAD`, or a commit or `A..B` you name) and five views. **Code** finds a name's definitions, then each one's callers, callees, references or impact, or a path of calls between two; each result names its file and its bytes. **Context** shows the excerpts an agent would get, with their lines and the tokens they take. **Quality** shows the structure's scores (0 to 10,000), the weakest marked, and the files to fix first. **Query** runs SQL or openCypher over the index, its catalog beside the editor (`Ctrl-Enter` or `⌘-Enter` runs it). **Changes** lists the definitions the worktree changed since `HEAD`.
 - Each answer says whether it is complete, or why not and how much was cut (an answer to a page holds at most 128 KiB; `mutation query` gives the whole). A view of the worktree or of `HEAD` asks again by itself once the studio publishes a new state; a busy folder says so, with **Ask again**.
 
