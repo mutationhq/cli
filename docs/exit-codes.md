@@ -27,13 +27,13 @@ $ mutation query callers x --at main..HEAD -v
 
 Under GitHub Actions the error is also written as an `::error::` line, so the run's page shows it.
 
-Under a machine format (`--format json`, for example), the error is one JSON line instead:
+Under a machine format (`--format json`, for example), the error is one JSON line instead, an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem: `type`, `title`, `detail` (the message), and the members `code`, `exit`, and `allowed`, `fix` and `details` where the error has them. It has no `status`, which is HTTP's; the studio's API answers the same problem with one.
 
 ```json
-{"format":{"name":"mutation-error","version":1},"exit":2,"error":{"code":"key_unknown","message":"no definition is 'rnu'","fix":"`mutation query find NAME` lists the definitions of a name"}}
+{"format":{"name":"mutation-error","version":2},"type":"about:blank","title":"Not Found","detail":"no definition is 'rnu'","code":"key_unknown","fix":"`mutation query find NAME` lists the definitions of a name","exit":2}
 ```
 
-Scripts should match the `code`, never the message, which may change.
+Scripts should match the `code`, never the `detail`, which may change.
 
 ## Incomplete is never a pass
 
