@@ -49,10 +49,10 @@ args = ["mcp"]
 | `quality` | The structure's scores and the files that cost each, at a revision, or the gate of `A..B` with its rules |
 | `query` | SQL or openCypher over the index; `schema` gives the catalog |
 
-Each tool also takes `folder` (any folder of the repository) and `at` (`HEAD`, a commit, `A..B` or `worktree`). By default a call reads the worktree, the files as they are on disk, indexing what changed within the call. Its answer is the JSON document `--format json` gives for the same question, as the tool's structured content and as its text. An answer past 128 KiB is cut by whole rows from its end and says so in its `completeness`: `{"incomplete": "size", "cut": N}`. A failure is a tool error, with its code, message and fix, as in [errors](commands.md#errors).
+Each tool also takes `folder` (any folder of the repository) and `at` (`HEAD`, a commit, `A..B` or `worktree`). By default a call reads the worktree, the files as they are on disk, indexing what changed within the call. Its answer is the JSON document `--format json` gives for the same question, as the tool's structured content and as its text. An answer past 128 KiB is cut by whole rows (or excerpts) from its end, its counts told again, and says so in its `completeness`: `{"incomplete": "size", "cut": N}`, or `cut` beside a graver reason it already had. A failure is a tool error, with its code, message and fix, as in [errors](commands.md#errors).
 
 ## What a session reaches
 
-A session reads only its client's roots: the folders the client names (MCP's `roots`), or, for a client that names none, the folder the server started in (`--path` names another). A folder given resolves upward to its repository, as a command run in it does, so a root inside a repository reaches that repository. A folder outside the roots is refused (`usage`).
+A session reads only its client's roots: the folders the client names (MCP's `roots`), or, for a client that names none, the folder the server started in (`--path` names another). A folder given (absolute, or relative to the one root) resolves upward to its repository, as a command run in it does, so a root inside a repository reaches that repository. A folder outside the roots, through `..` or a link too, is refused (`usage`), and so is a network share: only this machine's own paths are read.
 
-A client that cancels a call stops it, its indexing among it. The server answers one call at a time. Global options apply: `--threads N`, `--no-index`, `--config FILE`.
+A client that cancels a call stops it, its indexing among it. The server answers one call at a time, and never looks for updates: it opens no network. Global options apply: `--threads N`, `--no-index`, `--config FILE`.
