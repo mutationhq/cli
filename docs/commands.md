@@ -163,6 +163,12 @@ It holds the folders you name (by default the current folder's repository) and e
 
 Press `q` or Ctrl-C to stop it: while pages are open it lists them and asks first (`y`, or Ctrl-C again, stops).
 
+Its pages:
+
+- **Folders**: the folders it holds, each with its watch (watching, with the time and revision of its last state; building; or failed, with the reason), and a field to open another folder by its absolute path, which the studio then holds and watches.
+- **A folder**: the revision its views read (the worktree by default, `HEAD`, or a commit or `A..B` you name) and five views. **Code** finds a name's definitions, then each one's callers, callees, references or impact, or a path of calls between two; each result names its file and its bytes. **Context** shows the excerpts an agent would get, with their lines and the tokens they take. **Quality** shows the structure's scores (0 to 10,000), the weakest marked, and the files to fix first. **Query** runs SQL or openCypher over the index, its catalog beside the editor (`Ctrl-Enter` or `⌘-Enter` runs it). **Changes** lists the definitions the worktree changed since `HEAD`.
+- Each answer says whether it is complete, or why not and how much was cut (an answer to a page holds at most 128 KiB; `mutation query` gives the whole). A view of the worktree or of `HEAD` asks again by itself once the studio publishes a new state; a busy folder says so, with **Ask again**.
+
 In text it writes a line an update (`✓ Indexed app +12.4s · 2 files in 0.21s`: the folder, the time since the studio began, the files the update wrote and its time). With `--format jsonl` it writes one JSON line an event: `indexed` (with `seq`, the state's `input`, its `completeness` and what the build did), `idle`, `synced`, `rescan` and `error`; on Ctrl-C the trailer `{"end":true,...}`, so a reader knows the stream ended whole. An error of one build is an event, and the studio goes on.
 
 Exits: 130 when interrupted, 0 when stopped with `q` or when the reader of its output closes it, 1 when it cannot watch, 2 for a usage error, a second studio, or a folder another user's studio holds.
