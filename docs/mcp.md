@@ -53,6 +53,6 @@ Each tool also takes `folder` (any folder of the repository) and `at` (`HEAD`, a
 
 ## What a session reaches
 
-A session reads only its client's roots: the folders the client names (MCP's `roots`), or, for a client that names none, the folder the server started in (`--path` names another). A folder given (absolute, or relative to the one root) resolves upward to its repository, as a command run in it does, so a root inside a repository reaches that repository. A folder outside the roots, through `..` or a link too, is refused (`usage`), and so is a network share: only this machine's own paths are read.
+A session reads only the repositories it was started with: each folder named after `mcp` (`mutation mcp ~/src/app ~/src/lib`), or, with none named, the folder the server started in (`--path` names another), each resolved upward to its repository. A client that starts the server outside the repository names it in the command's arguments: `claude mcp add mutation -- mutation mcp /path/to/repo`, or `"args": ["mcp", "/path/to/repo"]`. A folder a call gives (absolute, or relative to the one repository) is read within them; one outside them, through `..` or a link too, is refused (`usage`), and so is a network share: only this machine's own paths are read. The client's roots (MCP's `roots`, deprecated by the protocol) are not asked.
 
 A client that cancels a call stops it, its indexing among it. The server answers one call at a time, and never looks for updates: it opens no network. Global options apply: `--threads N`, `--no-index`, `--config FILE`.
