@@ -18,6 +18,9 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 - Ctrl-C in the query shell stops a statement's indexing too, not only its reads.
 
 - An error under a machine format is a `mutation-error/2` line, an RFC 9457 problem: `type`, `title`, `detail` (the message, which was `error.message`), and `code`, `exit`, `allowed`, `fix` and `details` beside them at the top, where they were under `error` ([exit codes](docs/exit-codes.md)). The studio's API gives its problems the same members, the fix its own where it was folded into `detail`. MCP's tool errors carry the new line.
+- `mutation run` and every answer name an index a build left out whole, with why (`left_out.indexes`; a query that needs it exits 4, `not_indexed`, with the index and the reason), where such a commit read as complete.
+- The studio's folders tell their watch's state (`watching`, `building`, `failed`) and the last state each published, its time, revision, files and duration, where the page knew only the builds since it opened.
+- MCP's tool schemas give each field one JSON type, so clients that take a single type (the MCP Inspector among them) accept every tool.
 - CSV ends every record with CRLF, as RFC 4180 does; the last record of some answers ended with a line feed alone. A record of a single empty field is written `""`.
 
 - `mutation run` names what the index left out: where it had to leave part of a file out, the run ends with `! N entries left out of the index` and each file with its reason (`too_large`, `key`, `memory`, ...), at most ten, in place of an error whose fix pointed to JSON that did not name them; it still exits 4. `--format json` gives each commit `left_out`, and a query incomplete for the same reason lists the files under its error.
