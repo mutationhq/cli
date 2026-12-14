@@ -4,6 +4,8 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-14
+
 ### Added
 
 - `mutation studio`: one per user, in the foreground of its terminal, it indexes the folders it holds on each change and serves their pages on `127.0.0.1`, behind a token its link carries; the link opens in the browser on macOS and Windows and is printed on Linux, over SSH, in CI or with `--no-open`. `q` or Ctrl-C stops it, asking first while pages are open; a second start prints the first's link. Its pages list the folders it holds, each with its watch's state, and for a folder its code (a name's definitions, callers, callees, references, impact and paths), the context an agent would get, the quality's scores, SQL and openCypher queries beside the catalog, and the worktree's changes, at the worktree, `HEAD` or a commit; each answer states whether it is complete, and a view of the worktree asks again when a new state is published ([commands](docs/commands.md#studio)).
