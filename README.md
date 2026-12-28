@@ -15,10 +15,12 @@
 
 `mutation` reads a git repository (or a folder) offline, with Mutation's own parsers, into a code graph of definitions, references, calls, imports and metrics, measures how healthy its structure is, and answers from it for you, your scripts and your coding agents: who calls this, what depends on it, how one function reaches another, the code around a target within a token budget, or any question in SQL or openCypher.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-dark.png">
   <img alt="The studio's Dashboard of nestjs/nest: maintainability 55.6, friction 6.1% and 1,306 duplicated lines over the last 100 commits, 391 files beyond the tests' reach, and two ranked lists, change hotspots led by injector.ts and risk by file led by orders.service.ts" src="docs/assets/studio-light.png" width="100%">
 </picture>
+</p>
 
 The studio on [nestjs/nest](https://github.com/nestjs/nest). *Maintainability* runs from 0 to 100, higher is better. *Friction* is the share of complexity above what a function should hold, lower is better. A *hotspot* is a complex file that changes often. *Beyond test reach* counts the files that no test leads to.
 
@@ -55,10 +57,12 @@ Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and W
 
 First the Map: each block is a file, its size the lines of code, its color the maintainability, green is good. Then Metrics: maintainability falls while the lines of code grow. Below, the review of a commit.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-review-dark.png">
   <img alt="A commit's review in the studio: three changed files in the order to read them, and the diff of fastify-adapter.ts with each line's complexity as a color at its edge" src="docs/assets/studio-review-light.png" width="100%">
 </picture>
+</p>
 
 | Command | What it does |
 | --- | --- |
@@ -86,10 +90,12 @@ More in [commands](docs/commands.md#studio).
 
 `mutation` indexes HEAD, then the worktree, then the last 100 commits, and tells how the code stands. Here in [nestjs/nest](https://github.com/nestjs/nest):
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cli-run-dark.svg">
   <img alt="mutation in nestjs/nest: indexed in 0.90s, 2,581 files and 7.31 MB of code, TypeScript 78.6%; Slop 24.3% eroded and 0.8% copied; Quality 3,507 of 10,000 with its five scores, modularity the weakest; then the last 100 commits indexed in 14.2s" src="docs/assets/cli-run-light.svg" width="100%">
 </picture>
+</p>
 
 **Slop** is how much of the code is hard to work in. *Eroded* is the share of the complexity that sits in functions past cyclomatic complexity 10; *copied* is the share of code that is alike to other code. Split the one, merge the other, and both fall.
 
@@ -114,10 +120,12 @@ $ mutation query sql "SELECT d.name, d.path, d.start_line, m.value
     ORDER BY m.value DESC LIMIT 8"
 ```
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cli-sql-dark.svg">
   <img alt="The eight functions of nestjs/nest that are hardest to follow, by SQL: createRedactor with a cognitive complexity of 127, applyVersionFilter with 89, sse with 83, transform with 69 and four more, each with its file and line" src="docs/assets/cli-sql-light.svg" width="100%">
 </picture>
+</p>
 
 - **See the worst:** a statement as above, `mutation query metrics --level file --metric structure.equality.cost` for the files that cost the equality score the most, and [more statements](docs/metrics.md#see-the-worst), such as the files where change meets complexity.
 - **Compare a change:** `mutation query review --at main..HEAD` counts what the change touches, what it reaches, its tests and the measures it made worse (`movement`), gives the decision of your rules, and names the command that lists each. `mutation query metrics --delta --at main..HEAD` gives every measure of the changed files before and after.
