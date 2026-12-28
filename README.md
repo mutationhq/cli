@@ -1,9 +1,10 @@
 <h1 align="center">Mutation CLI</h1>
 
-<p align="center"><b>Index your repository into a code graph, measure its quality, then ask it how your code connects.</b></p>
+<p align="center"><b>Review a change by what it reaches: a local code graph of your repository, with callers, impact, tests, metrics and rules, asked by command, SQL or openCypher.</b></p>
 
 <p align="center">
   <a href="#install">Install</a> ·
+  <a href="#studio">Studio</a> ·
   <a href="#measure-your-code">Measure</a> ·
   <a href="#ask-your-code">Ask your code</a> ·
   <a href="#use-it-with-coding-agents">Agents</a> ·
@@ -13,6 +14,11 @@
 </p>
 
 `mutation` reads a git repository (or a folder) offline, with Mutation's own parsers, into a code graph of definitions, references, calls, imports and metrics, measures how healthy its structure is, and answers from it for you, your scripts and your coding agents: who calls this, what depends on it, how one function reaches another, the code around a target within a token budget, or any question in SQL or openCypher.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-dark.png">
+  <img alt="The studio's Dashboard of nestjs/nest: maintainability 55.6, friction 6.1% and 1,306 duplicated lines over the last 100 commits, 391 files beyond the tests' reach, and two ranked lists, change hotspots led by injector.ts and risk by file led by orders.service.ts" src="docs/assets/studio-light.png" width="100%">
+</picture>
 
 ## Install
 
@@ -30,38 +36,95 @@ Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and W
 
 **Your code stays on your machine.** `mutation` sends nothing of your repositories anywhere. Its one network feature is updating itself, checked about every 6 hours while you use it and never in CI; `MUT_UPDATE=off` turns it off. The [privacy notice](docs/privacy.md) lists what each version sends.
 
+## Studio
+
+`mutation studio` opens your repositories in the browser, served on this machine alone, and indexes them as you or an agent edit, so every page, query and agent reads the latest state.
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-map-dark.png">
+  <img alt="The studio's Map of nestjs/nest's packages/core: each file a block sized by its lines of code and colored by maintainability, the tests green, injector.ts and the router's files red" src="docs/assets/studio-map-light.png" width="49%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-metrics-dark.png">
+  <img alt="The studio's Metrics of nestjs/nest since October 16: maintainability falling to 55.6 while the lines of code grow by 9,496 to 195,559, friction at 6.1%" src="docs/assets/studio-metrics-light.png" width="49%">
+</picture>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-review-dark.png">
+  <img alt="A commit's review in the studio: three changed files in the order to read them, and the diff of fastify-adapter.ts with each line's complexity as a color at its edge" src="docs/assets/studio-review-light.png" width="100%">
+</picture>
+
+| Command | What it does |
+| --- | --- |
+| `mutation studio` | Opens the current folder's repository |
+| `mutation studio ~/src/app ~/src/lib` | Opens the folders you name |
+| `mutation studio --no-open` | Prints the link instead of opening the browser, as it does on Linux, over SSH and in CI |
+| `mutation studio --port 7000` | Serves on this port. The usual one is 5388, or another where that is taken |
+| `mutation studio --detach` | Hands the folders to the studio that runs, opens its page and gives the terminal back. Where none runs, the next one takes them |
+| `q` or Ctrl-C | Stops the studio at once. It runs in its terminal until then: there is no hidden service |
+| `mutation storage watch on ~/src/app` | Has the studio that runs, or the next one, follow a folder. `off` ends it |
+
+One studio runs per user. Its pages:
+
+- **Dashboard**: the repository's measures and their trend, its hotspots, its largest changes and who owns what.
+- **Map**: folders and files by size and a metric of your choice, along the history, and the graph of their links.
+- **Metrics**: every measure over the last 100 commits, and the parts behind it.
+- **Commits** and **Local changes**, under Git: a change's files, and its **Impact**: what depends on it.
+- **Files**: the code, each name linked to its definition and its uses.
+- **Search**, **SQL** and **Cypher**.
+- **Repositories**, **Agents** (how to connect yours) and **Configuration**.
+
+More in [commands](docs/commands.md#studio).
+
 ## Measure your code
 
-`mutation` indexes HEAD, then the worktree, then the last 100 commits, and measures what it read, from the index alone. Here in [spf13/cobra](https://github.com/spf13/cobra):
+`mutation` indexes HEAD, then the worktree, then the last 100 commits, and tells how the code stands. Here in [nestjs/nest](https://github.com/nestjs/nest):
 
-```console
-$ mutation
-Indexing HEAD, then the worktree, then the last 100 commits, newest first; each can be asked as soon as it is indexed.
-✓ The worktree of adbc881 (main) is indexed in 0.26s          ~/.mutation
-  65 files · 632 kB of code · 1 binary
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━═════════════─┅┅┈
-  ━ Go 81.1%  ═ Markdown 15.8%  ─ Text 1.7%  ┅ YAML 1.0%  ┈ 4 more 0.4%
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cli-run-dark.svg">
+  <img alt="mutation in nestjs/nest: indexed in 0.90s, 2,581 files and 7.31 MB of code, TypeScript 78.6%; Slop 24.3% eroded and 0.8% copied; Quality 3,507 of 10,000 with its five scores, modularity the weakest; then the last 100 commits indexed in 14.2s" src="docs/assets/cli-run-light.svg" width="100%">
+</picture>
 
-  Metrics
-  Slop           41.0% eroded · 10.0% copied                            33 copied groups
-  Quality        5,098 / 10,000                                          = since adbc881
-  ├ modularity   1,500  ━━────────── ! dependencies stay within folders
-  ├ equality     3,226  ━━━━────────   even complexity              29 complex functions
-  ├ depth        8,000  ━━━━━━━━━━──   short dependency chains
-  ├ redundancy   8,900  ━━━━━━━━━━━─   no dead or copied code     at most 127 dead lines
-  └ acyclicity  10,000  ━━━━━━━━━━━━   no dependency cycles                     0 cycles
+**Slop** is how much of the code is hard to work in. *Eroded* is the share of the complexity that sits in functions past cyclomatic complexity 10; *copied* is the share of code that is alike to other code. Split the one, merge the other, and both fall.
 
-  Fix first     equality
-    mutation query metrics --level file --metric structure.equality.cost
+**Quality** is one figure from 0 to 10,000 out of five scores, so a weak one can't hide behind strong ones. The weakest is marked `!`.
 
-✓ The last 100 commits are indexed in 3.86s
+| Score | It asks | It falls with |
+| --- | --- | --- |
+| modularity | Do files depend within their folders? | Links across folders |
+| acyclicity | How many modules are on no cycle? | Modules that depend on each other in a circle |
+| depth | How short are the chains of dependencies? | Modules on modules on modules |
+| equality | Is complexity spread evenly? | A few functions that hold most of it |
+| redundancy | How little code is dead or copied? | Functions nothing reaches, and copies |
+
+**Fix first** names the weakest score that has files to show, and the command that lists them.
+
+Below that stand the measures of every function, file and folder: complexity (`complexity.cyclomatic`, `complexity.cognitive`, `complexity.npath`), `maintainability.index`, coupling (`coupling.fan_in`, `coupling.fan_out`), copies (`duplication.lines`), and from the history how often a file changes and where change meets complexity (`history.changes`, `history.hotspot`). The eight functions of nest that are hardest to follow, with `mutation query sql`:
+
+```sql
+SELECT d.name, d.path, d.start_line, m.value FROM metrics m JOIN definitions d ON d.id = m.id WHERE m.metric = 'complexity.cognitive' AND m.value > 0 ORDER BY m.value DESC LIMIT 8
 ```
 
-- **Slop**: how much of the code has eroded into functions past cyclomatic complexity 10, and how much of it is copied (near copies, renamed ones too, in groups).
-- **Quality**: one score from 0 to 10,000, the geometric mean of five: modularity (dependencies stay within folders), acyclicity, depth of dependency chains, equality of complexity, and redundancy (dead and copied code). The weakest score is marked `!`, and the change since HEAD is shown.
-- **Fix first**: the weakest score that names files, and the command that lists the files that cost it the most.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cli-sql-dark.svg">
+  <img alt="The eight functions of nestjs/nest that are hardest to follow, by SQL: createRedactor with a cognitive complexity of 127, applyVersionFilter with 89, sse with 83, transform with 69 and four more, each with its file and line" src="docs/assets/cli-sql-light.svg" width="100%">
+</picture>
 
-`mutation query metrics` gives any measure of a definition, a file, a folder or the repository. `mutation query metrics --judge` holds the rules of your `mutation.yml` (bounds on any metric, layers, boundaries, SQL of your own) and exits 3 where one is broken; `--at main..HEAD` judges what a branch did. `mutation install hooks` runs it before each push. `mutation run --format json` writes the summary for a script.
+- **See the worst:** a statement as above, `mutation query metrics src --level file` for a folder's files, `mutation query history --of hotspots --at HEAD~50..HEAD` for where change goes.
+- **Compare a change:** `mutation query review --at main..HEAD` lists the measures it made worse, `mutation query metrics --delta --at main..HEAD` each of them before and after.
+- **Hold a limit:** write it into `mutation.yml`. `mutation query metrics --judge` exits 3 where it is broken, and `mutation install hooks` runs it before each push.
+
+```yaml
+invariants:
+  - id: simple-functions
+    metric: complexity.cyclomatic
+    level: callable
+    max: 15
+```
+
+What each figure means, and all 131 of them: [metrics](docs/metrics.md).
 
 ## Ask your code
 
@@ -76,7 +139,7 @@ mutation context run --budget 4000       # the code around it, for an agent
 mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY language'
 ```
 
-Any other question is SQL or openCypher over the same graph. The definitions called most, in SQL:
+Any other question is SQL or openCypher over the same graph. The definitions called most in [spf13/cobra](https://github.com/spf13/cobra), in SQL:
 
 ```console
 $ mutation query sql 'SELECT d.name, d.path, COUNT(*) AS callers
@@ -113,7 +176,6 @@ The kinds: `find`, `definition`, `outline`, `references`, `uses`, `callers`, `ca
 
 `mutation query` with no kind opens a shell, as `psql` or `sqlite3` do: type a kind (`callers refund`), or SQL or openCypher over several lines, ended by `;` or a blank line, with history, Tab completion and `\help`. Statements piped in or given with `-f FILE` run as a batch, the index opened once for all of them. Both read the worktree.
 
-To keep the index current while you or an agent edit, `mutation studio` indexes the worktree on each change, so every query of the worktree reads its latest state at once, and opens its pages in your browser.
 
 ## Use it with coding agents
 
@@ -163,6 +225,7 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 In a script, 0 and 4 are completed runs; 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
 
 - [Commands](docs/commands.md): `run`, `query` and its kinds, `context`, `studio`, `mcp`, `config`, `install`, `storage`, and every flag and format.
+- [Metrics](docs/metrics.md): what is measured, what to do with it, and every figure with its formula.
 - [Languages](docs/languages.md): what the index gives of each, and how right its links are.
 - [MCP](docs/mcp.md): `mutation mcp` registered with Claude Code, Codex, Cursor or another client, its tools and what a session reaches.
 - [Configuration](docs/configuration.md): the repository's `mutation.yml` and the machine's `config.yml` and `MUT_*` variables.

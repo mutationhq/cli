@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1031 458" width="1031" height="458" role="img" aria-label="mutation" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="14">
+<rect x=".5" y=".5" width="1030" height="457" rx="10" fill="#0d1117" stroke="#3d444d"/><path d="M.5 30V10.5a10 10 0 0 1 10-10h1010a10 10 0 0 1 10 10V30z" fill="#151b23" stroke="#3d444d"/>
+<circle cx="18" cy="15.5" r="5" fill="#ff5f57"/>
+<circle cx="36" cy="15.5" r="5" fill="#febc2e"/>
+<circle cx="54" cy="15.5" r="5" fill="#28c840"/>
+<text x="18" y="56" xml:space="preserve" fill="#f0f6fc"><tspan fill="#9198a1">$ </tspan><tspan font-weight="600">mutation</tspan></text>
+<text x="18.00" y="76" xml:space="preserve" textLength="994.74" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">Indexing HEAD, then the worktree, then the last 100 commits, newest first; each can be asked as soon as it is indexed.</text>
+<text x="18.00" y="96" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#3fb950" font-weight="600">✓</text>
+<text x="26.43" y="96" xml:space="preserve" textLength="143.31" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> The worktree of </text>
+<text x="169.74" y="96" xml:space="preserve" textLength="59.01" lengthAdjust="spacingAndGlyphs" fill="#39c5cf">c215fd9</text>
+<text x="228.75" y="96" xml:space="preserve" textLength="261.33" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> (master) is indexed in 0.90s  </text>
+<text x="490.08" y="96" xml:space="preserve" textLength="269.76" lengthAdjust="spacingAndGlyphs" fill="#9198a1">~/.mutation                     </text>
+<text x="18.00" y="116" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">  2,581 files</text>
+<text x="127.59" y="116" xml:space="preserve" textLength="25.29" lengthAdjust="spacingAndGlyphs" fill="#9198a1"> · </text>
+<text x="152.88" y="116" xml:space="preserve" textLength="126.45" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">7.31 MB of code</text>
+<text x="279.33" y="116" xml:space="preserve" textLength="25.29" lengthAdjust="spacingAndGlyphs" fill="#9198a1"> · </text>
+<text x="304.62" y="116" xml:space="preserve" textLength="67.44" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">3 binary</text>
+<text x="34.86" y="136" xml:space="preserve" textLength="573.24" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</text>
+<text x="608.10" y="136" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#bc8cff">━━━━━━━━━━━━━</text>
+<text x="717.69" y="136" xml:space="preserve" textLength="25.29" lengthAdjust="spacingAndGlyphs" fill="#d29922">━━━</text>
+<text x="742.98" y="136" xml:space="preserve" textLength="16.86" lengthAdjust="spacingAndGlyphs" fill="#3fb950">━━</text>
+<text x="34.86" y="156" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">●</text>
+<text x="43.29" y="156" xml:space="preserve" textLength="101.16" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> TypeScript </text>
+<text x="144.45" y="156" xml:space="preserve" textLength="42.15" lengthAdjust="spacingAndGlyphs" fill="#9198a1">78.6%</text>
+<text x="203.46" y="156" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#bc8cff">●</text>
+<text x="211.89" y="156" xml:space="preserve" textLength="50.58" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> JSON </text>
+<text x="262.47" y="156" xml:space="preserve" textLength="42.15" lengthAdjust="spacingAndGlyphs" fill="#9198a1">15.7%</text>
+<text x="321.48" y="156" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#d29922">●</text>
+<text x="329.91" y="156" xml:space="preserve" textLength="84.30" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> Markdown </text>
+<text x="414.21" y="156" xml:space="preserve" textLength="33.72" lengthAdjust="spacingAndGlyphs" fill="#9198a1">2.9%</text>
+<text x="464.79" y="156" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#3fb950">●</text>
+<text x="473.22" y="156" xml:space="preserve" textLength="75.87" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> 14 more </text>
+<text x="549.09" y="156" xml:space="preserve" textLength="33.72" lengthAdjust="spacingAndGlyphs" fill="#9198a1">2.8%</text>
+<text x="34.86" y="196" xml:space="preserve" textLength="59.01" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc" font-weight="600">Metrics</text>
+<text x="34.86" y="216" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc" font-weight="600">Slop         </text>
+<text x="144.45" y="216" xml:space="preserve" textLength="67.44" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">  24.3% </text>
+<text x="211.89" y="216" xml:space="preserve" textLength="50.58" lengthAdjust="spacingAndGlyphs" fill="#9198a1">eroded</text>
+<text x="270.90" y="216" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">·</text>
+<text x="279.33" y="216" xml:space="preserve" textLength="50.58" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> 0.8% </text>
+<text x="329.91" y="216" xml:space="preserve" textLength="50.58" lengthAdjust="spacingAndGlyphs" fill="#9198a1">copied</text>
+<text x="380.49" y="216" xml:space="preserve" textLength="379.35" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">                             42 copied groups</text>
+<text x="34.86" y="236" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc" font-weight="600">Quality      </text>
+<text x="152.88" y="236" xml:space="preserve" textLength="50.58" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc" font-weight="600"> 3,507</text>
+<text x="211.89" y="236" xml:space="preserve" textLength="67.44" lengthAdjust="spacingAndGlyphs" fill="#9198a1">/ 10,000</text>
+<text x="633.39" y="236" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">=</text>
+<text x="650.25" y="236" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#9198a1">since c215fd9</text>
+<text x="34.86" y="256" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">├</text>
+<text x="43.29" y="256" xml:space="preserve" textLength="177.03" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> modularity     864  </text>
+<text x="220.32" y="256" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#ff7b72">━</text>
+<text x="228.75" y="256" xml:space="preserve" textLength="92.73" lengthAdjust="spacingAndGlyphs" fill="#9198a1">───────────</text>
+<text x="329.91" y="256" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#d29922" font-weight="600">!</text>
+<text x="346.77" y="256" xml:space="preserve" textLength="269.76" lengthAdjust="spacingAndGlyphs" fill="#9198a1">dependencies stay within folders</text>
+<text x="34.86" y="276" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">├</text>
+<text x="43.29" y="276" xml:space="preserve" textLength="177.03" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> depth        2,105  </text>
+<text x="220.32" y="276" xml:space="preserve" textLength="25.29" lengthAdjust="spacingAndGlyphs" fill="#ff7b72">━━━</text>
+<text x="245.61" y="276" xml:space="preserve" textLength="75.87" lengthAdjust="spacingAndGlyphs" fill="#9198a1">─────────</text>
+<text x="346.77" y="276" xml:space="preserve" textLength="193.89" lengthAdjust="spacingAndGlyphs" fill="#9198a1">short dependency chains</text>
+<text x="34.86" y="296" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">├</text>
+<text x="43.29" y="296" xml:space="preserve" textLength="177.03" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> equality     3,367  </text>
+<text x="220.32" y="296" xml:space="preserve" textLength="33.72" lengthAdjust="spacingAndGlyphs" fill="#d29922">━━━━</text>
+<text x="254.04" y="296" xml:space="preserve" textLength="67.44" lengthAdjust="spacingAndGlyphs" fill="#9198a1">────────</text>
+<text x="346.77" y="296" xml:space="preserve" textLength="126.45" lengthAdjust="spacingAndGlyphs" fill="#9198a1">even complexity</text>
+<text x="473.22" y="296" xml:space="preserve" textLength="286.62" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">              68 complex functions</text>
+<text x="34.86" y="316" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">├</text>
+<text x="43.29" y="316" xml:space="preserve" textLength="177.03" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> acyclicity   8,960  </text>
+<text x="220.32" y="316" xml:space="preserve" textLength="92.73" lengthAdjust="spacingAndGlyphs" fill="#3fb950">━━━━━━━━━━━</text>
+<text x="313.05" y="316" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">─</text>
+<text x="346.77" y="316" xml:space="preserve" textLength="168.60" lengthAdjust="spacingAndGlyphs" fill="#9198a1">no dependency cycles</text>
+<text x="515.37" y="316" xml:space="preserve" textLength="244.47" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">                    19 cycles</text>
+<text x="34.86" y="336" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#9198a1">└</text>
+<text x="43.29" y="336" xml:space="preserve" textLength="177.03" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> redundancy   9,673  </text>
+<text x="220.32" y="336" xml:space="preserve" textLength="101.16" lengthAdjust="spacingAndGlyphs" fill="#3fb950">━━━━━━━━━━━━</text>
+<text x="346.77" y="336" xml:space="preserve" textLength="185.46" lengthAdjust="spacingAndGlyphs" fill="#9198a1">no dead or copied code</text>
+<text x="532.23" y="336" xml:space="preserve" textLength="227.61" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">   at most 3,827 dead lines</text>
+<text x="34.86" y="376" xml:space="preserve" textLength="109.59" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc" font-weight="600">Fix first    </text>
+<text x="144.45" y="376" xml:space="preserve" textLength="75.87" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> equality</text>
+<text x="18.00" y="396" xml:space="preserve" textLength="606.96" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">    mutation query metrics --level file --metric structure.equality.cost</text>
+<text x="18.00" y="436" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#3fb950" font-weight="600">✓</text>
+<text x="26.43" y="436" xml:space="preserve" textLength="354.06" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> The last 100 commits are indexed in 14.2s</text>
+</svg>

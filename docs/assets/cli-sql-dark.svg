@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1022 318" width="1022" height="318" role="img" aria-label="mutation query sql &quot;SELECT d.name, d.path, d.start_line, m.value
+    FROM metrics m JOIN definitions d ON d.id = m.id
+    WHERE m.metric = &#x27;complexity.cognitive&#x27; AND m.value &gt; 0 ORDER BY m.value DESC LIMIT 8&quot;" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="14">
+<rect x=".5" y=".5" width="1021" height="317" rx="10" fill="#0d1117" stroke="#3d444d"/><path d="M.5 30V10.5a10 10 0 0 1 10-10h1001a10 10 0 0 1 10 10V30z" fill="#151b23" stroke="#3d444d"/>
+<circle cx="18" cy="15.5" r="5" fill="#ff5f57"/>
+<circle cx="36" cy="15.5" r="5" fill="#febc2e"/>
+<circle cx="54" cy="15.5" r="5" fill="#28c840"/>
+<text x="18" y="56" xml:space="preserve" fill="#f0f6fc"><tspan fill="#9198a1">$ </tspan><tspan font-weight="600">mutation query sql &quot;SELECT d.name, d.path, d.start_line, m.value</tspan></text>
+<text x="18" y="76" xml:space="preserve" font-weight="600" fill="#f0f6fc">    FROM metrics m JOIN definitions d ON d.id = m.id</text>
+<text x="18" y="96" xml:space="preserve" font-weight="600" fill="#f0f6fc">    WHERE m.metric = &#x27;complexity.cognitive&#x27; AND m.value &gt; 0 ORDER BY m.value DESC LIMIT 8&quot;</text>
+<text x="18.00" y="116" xml:space="preserve" textLength="986.31" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">name                      path                                                                      start_line  value</text>
+<text x="18.00" y="136" xml:space="preserve" textLength="969.45" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">createRedactor            packages/common/services/utils/redact.util.ts                             33          127</text>
+<text x="18.00" y="156" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">applyVersionFilter        packages/platform-express/adapters/express-adapter.ts                     516         89</text>
+<text x="18.00" y="176" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">sse                       packages/core/router/router-response-controller.ts                        124         83</text>
+<text x="18.00" y="196" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">transform                 packages/common/pipes/parse-array.pipe.ts                                 84          69</text>
+<text x="18.00" y="216" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">createMiddlewareFactory   packages/platform-fastify/adapters/fastify-adapter.ts                     1072        44</text>
+<text x="18.00" y="236" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">createUnaryServiceMethod  packages/microservices/client/client-grpc.ts                              225         40</text>
+<text x="18.00" y="256" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">writeObservableToGrpc     packages/microservices/server/server-grpc.ts                              441         36</text>
+<text x="18.00" y="276" xml:space="preserve" textLength="961.02" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc">createParamDecorator      packages/common/decorators/http/create-route-param-metadata.decorator.ts  22          34</text>
+<text x="18.00" y="296" xml:space="preserve" textLength="8.43" lengthAdjust="spacingAndGlyphs" fill="#3fb950" font-weight="600">✓</text>
+<text x="26.43" y="296" xml:space="preserve" textLength="134.88" lengthAdjust="spacingAndGlyphs" fill="#f0f6fc"> 8 rows in 0.04s</text>
+</svg>

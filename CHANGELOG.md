@@ -33,6 +33,7 @@ This release has a new index, links in many more languages, and answers that say
 - TypeScript and JavaScript: a value made in another place keeps its type (`const store = make()`), and the properties of a returned object (`return { width }`) are definitions with their uses. Python: names that take a value apart (`a, b = f()`, `for k, v in d.items()`) have types, so calls on them are linked.
 - The number of a function's paths (`complexity.npath`), its handlers (`handlers.*`) and its copies are measured for PureScript, Julia, Common Lisp, Scheme and Clojure as well.
 - [Languages](docs/languages.md): what the index gives of each language, and how right its links are.
+- [Metrics](docs/metrics.md): what `mutation` measures, what to do with each figure, and all of them with their formulas.
 
 ### Changed
 
@@ -67,7 +68,7 @@ This release has a new index, links in many more languages, and answers that say
 - A clone cut by `--depth` answered with a wrong history once it was fetched whole. It is built again.
 - A temporary file that an editor renames away no longer stays in the answers.
 - One file that can't be read no longer ends the whole run.
-- A repository with hundreds of thousands of files in one folder, beside as many other folders, is indexed, where 0.0.6 could stop at once with an error about memory.
+- A repository with hundreds of thousands of files in one folder is indexed whole, where 0.0.6 ended incomplete or stopped at once with an error about memory.
 - An update of a large repository after a small commit takes far less work: 0.6 s where it was 12 on a repository of 27,000 files.
 - Kotlin's `main`, functions named only in a macro or an attribute, and exported functions are no longer told unused with certainty.
 - The fix printed under an answer is a command that the program takes.
