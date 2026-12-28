@@ -6,7 +6,6 @@ body:
     attributes:
       value: |
         Report a vulnerability privately to support@mutation.sh, not here (see SECURITY.md).
-        A command that exits 5 (`not_implemented`) is expected in 0.1.0: open a feature request instead.
         What you submit here is Feedback under section 20 of the Mutation CLI License (see CONTRIBUTING.md).
   - type: textarea
     id: version

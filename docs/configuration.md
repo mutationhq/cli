@@ -16,36 +16,68 @@ Mutation reads the first of these present at the revision it reads, in this orde
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `invariants` | `[]` | Rules the repository declares must hold, each with an `id` (kebab-case), a `description` and optionally a `guard` and a `target` function: the target is reached only after the guard |
-| `ignore` | `[]` | Shell patterns of paths the service's analysis skips; `mutation run` reads every file |
+| `invariants` | `[]` | [Rules](#invariants) the repository must hold, decided by `query metrics --judge`, `query review` and the pre-push hook |
+| `ignore` | `[]` | Globs of paths whose findings are dropped before the decision; the index still reads the files |
+| `exclude` | `[]` | Globs of files the index names and never opens: generated or bundled files |
+| `history` | `100` | How many commits behind HEAD `mutation run` and the studio index (0 to 1,000) |
 | `review.comments` | `true` | Inline review comments on findings (on a git host, through Mutation's service) |
 | `review.request_changes` | `false` | Request changes on blocking findings (on a git host) |
 | `review.min_confidence` | `80` | Findings below this confidence (percent) stay off the host conversation (through Mutation's service) |
-| `summary_comment` | `true` | One summary comment per change request (on a git host) |
-| `labels` | `true` | Outcome labels (on a git host) |
-| `debug.layers` | `[]` | Unstable: layers of the code, read and checked |
+| `review.summary` | `true` | One summary comment per change request (on a git host) |
+| `review.labels` | `true` | Outcome labels (on a git host) |
 
-An invalid file never stops a command: the defaults apply, and `mutation config show` names the invalid fields. `mutation config validate` reports each with its line and column.
+An invalid file never stops an index or a query, unless it names `exclude`: the defaults apply, and `mutation config show` names the invalid fields. A decision of rules is refused over it. `mutation config validate` reports each with its line and column.
+
+### Invariants
+
+Each has an `id` (kebab-case) and one measure; `description`, `severity` (`blocking` by default, `warning`, `notice` or `off`), `paths` and `except` (globs) are optional.
+
+```yaml
+invariants:
+  - id: simple-functions
+    description: No function branches more than fifteen times
+    metric: complexity.cyclomatic
+    level: callable
+    max: 15
+  - id: quality-holds
+    metric: structure.quality
+    level: repository
+    worsen: 0
+  - id: domain-is-pure
+    boundary:
+      from: ["src/domain/**"]
+      to: ["src/web/**"]
+  - id: no-test-imports
+    sql: "SELECT path FROM uses WHERE target_path LIKE 'tests/%' AND path NOT LIKE 'tests/%'"
+```
+
+- `metric` with `max`, `min` or `worsen` (how far it may move for the worse from the base to the head), at a `level`: `callable`, `definition`, `file`, `folder`, `module` or `repository`. `mutation query schema` lists the metrics.
+- `layers`: names with globs, the highest first; no file uses a file of a layer above its own. `boundary`: no file of `from` uses a file of `to`.
+- `sql` or `cypher`: a statement whose rows are the breaches, each with a column `path` (in openCypher `RETURN f.path AS path`); it names the relations of [the schema](../skills/mutation/references/queries.md).
+
+A rule this version does not understand, one of another form or one whose statement names a relation that is gone, blocks (exit 3, `not_understood`) until it is mended: a rule never passes unread. That holds for the `guard` and `target` that this page described up to 0.0.6. `mutation config validate` names them all, each with its line, and the new name of a relation of 0.0.6.
 
 ### Which revision's settings
 
-`mutation config show` reads the file at HEAD, at `--at REV`, or at `--settings REV` (marked `pinned`, as CI pins the target branch's tip; otherwise `local`), and prints its revision, path and SHA-256 with each key's origin.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/config-0.0.5-dark.svg">
-  <img alt="mutation config show in spf13/cobra, which has no mutation.yml: each repository key and each machine key with its value and its origin, all defaults" src="assets/config-0.0.5-light.svg">
-</picture>
+`mutation config show` reads the file of the state last indexed, at `--at REV`, or at `--settings REV` (marked `pinned`, as CI pins the target branch's tip; otherwise `local`), and prints its revision, path and SHA-256 with each key's origin.
 
 ## The machine's settings
 
 | Key | Variable | Default | Meaning |
 | --- | --- | --- | --- |
 | `threads` | `MUT_THREADS` | each CPU | The CPUs the work uses |
+| `memory` | `MUT_MEMORY` | what the machine has free, less a quarter, or its container's limit | The memory the process may use (`4GiB`); a build past it writes to disk |
 | `format` | `MUT_FORMAT` | `text` | The format of the results where a command takes it |
 | `color` | `MUT_COLOR` | `auto` | `auto`, `always` or `never`; `auto` honours `NO_COLOR`, `CLICOLOR_FORCE`, `FORCE_COLOR` and `CLICOLOR=0` |
 | | `MUT_QUIET` | `0` | `1` (or `true`) prints nothing on stderr but errors, as `--quiet` |
-| `data` | `MUT_DATA` | the repository's `.mutation/store` | The store's folder |
-| `spill` | `MUT_SPILL` | the system's temporary folder | Where work past memory's share is written |
+| `home` | `MUT_HOME` | `~/.mutation`; on Windows `%LOCALAPPDATA%\Mutation` | The folder of every repository's index, the studio's state and the downloaded versions |
+| `spill` | `MUT_SPILL` | the home, where it can be written | Where work past the memory's share is written |
+| | `MUT_HISTORY` | `100` | The repository's `history`, for one machine or run |
+| | `MUT_STUDIO_PORT` | `5388` | The studio's port |
+| `git` | `MUT_GIT` | `2.52` | The version of git whose reading of ignore patterns to follow |
+| `studio.worktrees` | `MUT_STUDIO_WORKTREES` | every linked worktree | `named`: the studio builds only the worktrees you named or opened |
+| `store.cleanup` | `MUT_STORE_CLEANUP` | `true` | Whether a running studio removes the index of a worktree gone for an hour and of a repository gone for 24 hours |
+| `store.read_only` | `MUT_STORE_READ_ONLY` | `false` | Answer from the index and never write it |
 | `update` | `MUT_UPDATE` | `auto` | Where the installation updates itself (an archive, Homebrew or npm's global install; never one by npx, pnpm, Yarn, Bun or a project, [which](installation.md#updates)), `auto` downloads a newer release in the background, 6 hours after it and its files were published at the earliest (it checks about every 6 hours while you run commands, [which ones](installation.md#updates)), and runs it from then on; `notify` tells of it on stderr once a day; `off` does neither and, from the command after the first that reads it (any command but `--help`), runs the binary you installed; `MUT_UPDATE=off` holds from its command's start ([updates](installation.md#updates)) |
 | | `MUT_CONFIG` | | A settings file read over the user's; it must exist |
 

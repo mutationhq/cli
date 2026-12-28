@@ -2,7 +2,7 @@
 
 `mutation mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server for one coding agent's session. Its client starts it and talks to it over stdin and stdout; it runs offline, in its own process, and ends when the client closes stdin. It answers from the same index as `mutation query` and `mutation context`, so it needs nothing but `mutation` on the `PATH`.
 
-`mutation` never edits an agent's settings. You register the server with your agent, in its own configuration, as below.
+`mutation` edits an agent's settings only where you ask it to (`install agent --after-edit`). You register the server with your agent, in its own configuration, as below.
 
 ## Register it
 
@@ -44,12 +44,16 @@ args = ["mcp"]
 
 | Tool | What it answers |
 | --- | --- |
-| `code` | The code's definitions and their calls: `find` a name, its `callers`, `callees` or `references`, the `impact` up its callers, a `path` of calls between two definitions, or the definitions `changed` |
-| `context` | The code around targets (definitions or files) within a budget of tokens; without targets, the worktree's changes since HEAD and what they reach |
-| `quality` | The structure's scores and the files that cost each, at a revision, or the gate of `A..B` with its rules |
-| `query` | SQL or openCypher over the index; `schema` gives the catalog |
+| `code` | Definitions, the graph of their uses, and what a change did: `review`, `find`, `definition`, `outline`, `references`, `uses`, `callers`, `callees`, `importers`, `imports`, `impact`, `path`, `tests`, `search`, `similar`, `duplicates`, `diff`, `descent`, `history` |
+| `context` | The code around targets (definitions, files or lines) within a budget of tokens; without targets, the worktree's changes since HEAD and what they reach |
+| `metrics` | Any metric of a definition, a file, a folder, a module or the repository, at a revision or along a range; what a change moved; the decision of the repository's rules; a treemap |
+| `query` | SQL or openCypher over the index, its `schema`, or a batch of up to 16 calls of any tool |
 
-Each tool also takes `folder` (any folder of the repository) and `at` (`HEAD`, a commit, `A..B` or `worktree`). By default a call reads the worktree, the files as they are on disk, indexing what changed within the call. Its answer is the JSON document `--format json` gives for the same question, as the tool's structured content and as its text. An answer past 128 KiB is cut by whole rows (or excerpts) from its end, its counts told again, and says so in its `completeness`: `{"incomplete": "size", "cut": N}`, or `cut` beside a graver reason it already had. A failure is a tool error, with its code, message and fix, as in [errors](commands.md#errors).
+A call names its question in `ask`: `{"ask": {"ask": "callers", "key": "src/app.rs#3"}}` for `code`, `{"query": {"language": "sql", "statement": "SELECT ..."}}` for `query`. Each tool also takes `folder` (any folder of the repository), `at` (`HEAD`, a commit, `A..B` or `worktree`), `budget` and `next`. By default a call reads the worktree, the files as they are on disk, indexing what changed within the call. Its answer is the JSON document `--format json` gives for the same question, as the tool's structured content and as its text.
+
+`budget` is the most tokens an answer may take: 4,000 by default, 8,000 for `context`, 12,000 at most. An answer past it is cut by whole rows and gives `next`; the same call with that token gives the rest. A page of an answer whose state has changed since is refused (`stale_continuation`). A failure is a tool error, with its code, message and fix, as in [errors](commands.md#errors). A review, or a judgment of rules, that finds a broken rule is one too (`findings`), with its rows.
+
+The `treemap` tool of 0.0.6 is a view of `metrics` now: an agent's list of allowed tools that names it needs the change.
 
 ## What a session reaches
 

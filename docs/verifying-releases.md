@@ -38,19 +38,19 @@ That page lists each release key Mutation has used, with its fingerprint and the
 
 ## Check an archive's checksum
 
-Download the archive and `SHA256SUMS` into one folder, keep the archive's name as it was published, and check that archive's own line (here the Linux x64 archive of 0.1.0; put the name of yours):
+Download the archive and `SHA256SUMS` into one folder, keep the archive's name as it was published, and check that archive's own line (here the Linux x64 archive of 0.0.7; put the name of yours):
 
 ```sh
 # Linux
-awk '$2 == "mutation-0.1.0-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check
+awk '$2 == "mutation-0.0.7-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check
 
 # macOS
-awk '$2 == "mutation-0.1.0-macos-arm64.tar.gz"' SHA256SUMS | shasum -a 256 --check
+awk '$2 == "mutation-0.0.7-macos-arm64.tar.gz"' SHA256SUMS | shasum -a 256 --check
 ```
 
 ```powershell
 # Windows (PowerShell): True when the archive matches its line
-$archive = "mutation-0.1.0-windows-x64.zip"
+$archive = "mutation-0.0.7-windows-x64.zip"
 $line = Select-String -Path SHA256SUMS -SimpleMatch -Pattern "  $archive" | Where-Object { $_.Line.EndsWith("  $archive") }
 $line -and $line.Line.Split(" ")[0] -eq (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 ```
@@ -75,11 +75,11 @@ cosign verify-blob \
 With the archive's own name:
 
 ```sh
-cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.1.0-linux-x64.tar.gz.intoto.sigstore.json mutation-0.1.0-linux-x64.tar.gz
+cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.0.7-linux-x64.tar.gz.intoto.sigstore.json mutation-0.0.7-linux-x64.tar.gz
 ```
 
 ```powershell
-cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.1.0-windows-x64.zip.intoto.sigstore.json mutation-0.1.0-windows-x64.zip
+cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 --bundle mutation-0.0.7-windows-x64.zip.intoto.sigstore.json mutation-0.0.7-windows-x64.zip
 ```
 
 ## Check the platform signatures

@@ -57,13 +57,14 @@ Each [GitHub Release](https://github.com/mutationhq/cli/releases) carries one ar
 
 ## Updates
 
-Installed from an archive, by Homebrew or by npm's global install, `mutation` updates itself one way, and never writes the files your installer put in place. When you run a command (any but `--version`, `--help`, `completions` and `debug`) and its last look was 6 hours ago or more, it looks for a newer release on this repository's [GitHub Releases](https://github.com/mutationhq/cli/releases), so it checks about every 6 hours on a machine you use; by default a later command downloads that release in the background, checks it ([verifying releases](verifying-releases.md#what-mutation-checks-when-it-updates-itself)) and keeps it in the folder of versions of its own folder:
+Installed from an archive, by Homebrew or by npm's global install, `mutation` updates itself one way, and never writes the files your installer put in place. When you run a command (any but `--version`, `--help`, `install completions`, `mcp` and `debug`) and its last look was 6 hours ago or more, it looks for a newer release on this repository's [GitHub Releases](https://github.com/mutationhq/cli/releases), so it checks about every 6 hours on a machine you use; by default a later command downloads that release in the background, checks it ([verifying releases](verifying-releases.md#what-mutation-checks-when-it-updates-itself)) and keeps it in `versions`, in its home folder:
 
-| System | Its folder |
+| System | The home |
 | --- | --- |
-| macOS | `~/Library/Application Support/mutation` |
-| Linux | `$XDG_DATA_HOME/mutation` where `XDG_DATA_HOME` is an absolute path, or `~/.local/share/mutation` |
-| Windows | `mutation` in your local application data folder (`%LOCALAPPDATA%`) |
+| macOS, Linux | `~/.mutation` |
+| Windows | `Mutation` in your local application data folder (`%LOCALAPPDATA%`) |
+
+`MUT_HOME` names another home.
 
 From then on, the `mutation` you installed starts the newest version there in its place, at once (on Windows as a child whose exit code it passes on). It takes a release 6 hours after its publication, and after its files were last uploaded, at the earliest; never a pre-release or a version older than the one it runs. When npm, Homebrew or a new archive installs a version at least as new, that one runs, and the older ones in the folder are removed. A command never waits for the download, and its own output and exit code never depend on it.
 
@@ -76,13 +77,13 @@ It runs none of this, and starts no version of the folder, when:
 
 A version in the folder runs only when the release key built into the binary you run verified it and, on Linux and macOS, while that folder and the folders above it belong to you (or to root) and no other account can write them, as ssh requires of a key file; otherwise the installed binary runs. On Windows no owner is read: the folder is under your profile, whose permissions keep it yours. Where a release is refused (it does not verify, or its binary does not answer as that version), `mutation` tells you once a day on stderr, when stderr is a terminal; it tries again 6 hours later, as it does after a network failure, which it does not tell. Where a downloaded version does not start (a `noexec` mount, an application control policy, an antivirus), the installed binary runs the command and says so once a day.
 
-To turn updates off: `update: off` in your `config.yml` ([configuration](configuration.md)). Every command that reads your own `config.yml` and all its settings without an error records it, `mutation --version` among them (all but `--help` and a command line `mutation` refuses), and removes the folder's versions; where `MUT_UPDATE`, `NO_UPDATE_NOTIFIER` or another file named by `--config` or `MUT_CONFIG` gives that command its setting, it holds for that command alone and nothing is recorded (naming your own `config.yml` there records it as usual); that first command may still run a version of the folder, since the choice of a version comes before the settings are read; from the next command on none runs, whatever the command. `MUT_UPDATE=off` (or `NO_UPDATE_NOTIFIER=1`, when `MUT_UPDATE` is not set) turns updates off for the command it is set for, from its very start: use it when no downloaded version may run even once. `update: notify` tells you of a new release once a day without downloading it. What the checks send is in the [privacy notice](privacy.md). Their state is a small file in the same folder.
+To turn updates off: `update: off` in your `config.yml` ([configuration](configuration.md)). Every command that reads your own `config.yml` and all its settings without an error records it, `mutation --version` among them (all but `--help` and a command line `mutation` refuses), and removes the folder's versions; where `MUT_UPDATE`, `NO_UPDATE_NOTIFIER` or another file named by `--config` or `MUT_CONFIG` gives that command its setting, it holds for that command alone and nothing is recorded (naming your own `config.yml` there records it as usual); that first command may still run a version of the folder, since the choice of a version comes before the settings are read; from the next command on none runs, whatever the command. `MUT_UPDATE=off` (or `NO_UPDATE_NOTIFIER=1`, when `MUT_UPDATE` is not set) turns updates off for the command it is set for, from its very start: use it when no downloaded version may run even once. `update: notify` tells you of a new release once a day without downloading it. What the checks send is in the [privacy notice](privacy.md). Their state is a small file in the home.
 
 ## Shell completions
 
 ```sh
-mutation completions bash > ~/.local/share/bash-completion/completions/mutation
-mutation completions zsh > "${fpath[1]}/_mutation"
+mutation install completions bash > ~/.local/share/bash-completion/completions/mutation
+mutation install completions zsh > "${fpath[1]}/_mutation"
 ```
 
 ## Uninstall
@@ -92,4 +93,4 @@ npm uninstall --global @mutationhq/cli
 brew uninstall mutationhq/tap/mutation
 ```
 
-Mutation keeps its data in each repository's `.mutation/` folder, its settings in the user's `config.yml` ([configuration](configuration.md)) and its updates (the versions it downloaded and their state) in its folder named under [updates](#updates); remove them by hand if you want them gone.
+Mutation keeps everything it makes in its home (`~/.mutation`, on Windows `%LOCALAPPDATA%\Mutation`; `mutation storage path` prints it): the index of every repository, the studio's state and the versions it downloaded. Your settings are in your `config.yml` ([configuration](configuration.md)). Remove both by hand if you want them gone.
