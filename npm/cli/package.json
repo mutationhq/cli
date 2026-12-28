@@ -1,14 +1,19 @@
 {
   "name": "@mutationhq/cli",
   "version": "0.0.6",
-  "description": "Mutation's command line: index a repository into a code graph and query it (callers, impact, context, SQL, openCypher)",
+  "description": "Review a change by what it reaches: a local code graph of your repository, with callers, impact, tests, metrics and rules, asked by command, SQL or openCypher.",
   "keywords": [
     "mutation",
     "cli",
+    "code-review",
+    "code-graph",
     "code-analysis",
+    "call-graph",
+    "impact-analysis",
+    "code-metrics",
     "sql",
     "opencypher",
-    "code-graph",
+    "mcp",
     "coding-agents"
   ],
   "license": "MIT",

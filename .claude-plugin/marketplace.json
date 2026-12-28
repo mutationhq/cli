@@ -9,7 +9,7 @@
     {
       "name": "mutation",
       "source": "./",
-      "description": "Query a repository's code graph (callers, impact, context, SQL, openCypher) with the Mutation CLI.",
+      "description": "Review a change and query a repository's code graph (callers, impact, tests, context, SQL, openCypher) with the Mutation CLI.",
       "homepage": "https://mutation.sh",
       "license": "MIT",
       "strict": false,
