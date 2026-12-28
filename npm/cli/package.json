@@ -1,6 +1,6 @@
 {
   "name": "@mutationhq/cli",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Review a change by what it reaches: a local code graph of your repository, with callers, impact, tests, metrics and rules, asked by command, SQL or openCypher.",
   "keywords": [
     "mutation",
@@ -43,9 +43,9 @@
     "node": ">=18"
   },
   "optionalDependencies": {
-    "@mutationhq/cli-darwin-arm64": "0.0.6",
-    "@mutationhq/cli-linux-arm64": "0.0.6",
-    "@mutationhq/cli-linux-x64": "0.0.6",
-    "@mutationhq/cli-win32-x64": "0.0.6"
+    "@mutationhq/cli-darwin-arm64": "0.0.7",
+    "@mutationhq/cli-linux-arm64": "0.0.7",
+    "@mutationhq/cli-linux-x64": "0.0.7",
+    "@mutationhq/cli-win32-x64": "0.0.7"
   }
 }

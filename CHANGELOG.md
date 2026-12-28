@@ -4,6 +4,8 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-28
+
 This release has a new index, links in many more languages, and answers that say what they may be missing. It also breaks things: the SQL relations have new names, the gate decides by other rules, and a store of 0.0.6 is built again. Read [Upgrading](#upgrading-from-006) before you let CI take it.
 
 ### Upgrading from 0.0.6
