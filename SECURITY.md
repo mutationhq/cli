@@ -1,6 +1,6 @@
 # Security policy
 
-Version 1.5, effective 2026-11-30. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
+Version 1.6, effective 2026-12-28. The coordinated vulnerability disclosure policy for `mutation`, the command line of Mutation, published by Mutation.sh, support@mutation.sh ("Mutation"). Capitalized terms (Software, Official Channels, Unauthentic Copy, Compromise Event) mean what the [Mutation CLI License](LICENSE-BINARY) defines; [legal documents](docs/legal.md) lists the others.
 
 ## Report a vulnerability
 
@@ -47,7 +47,7 @@ First check the key itself: `cosign.pub` comes through the same channel as the r
 
 ```sh
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
-awk '$2 == "mutation-0.1.0-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check    # your archive's name; macOS: shasum -a 256 --check
+awk '$2 == "mutation-0.0.7-linux-x64.tar.gz"' SHA256SUMS | sha256sum --check    # your archive's name; macOS: shasum -a 256 --check
 ```
 
 [Verifying releases](docs/verifying-releases.md) has every step. A file that fails any of them may have been tampered with: do not run it, and report it to support@mutation.sh. Whether you check is your decision; for business use, the risk of not checking is yours (section 8.4 of the licence).
