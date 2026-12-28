@@ -4,6 +4,178 @@ Every notable change to the `mutation` CLI, and to its [legal documents](docs/le
 
 ## [Unreleased]
 
+This release has a new index, links in many more languages, and answers that say what they may be missing. It also breaks things: the SQL relations have new names, the gate decides by other rules, and a store of 0.0.6 is built again. Read [Upgrading](#upgrading-from-006) before you let CI take it.
+
+### Upgrading from 0.0.6
+
+- **The index is built again** at the first command in each repository, and the indexes of earlier versions are deleted then, without a message: 0.0.6's in the home folder, 0.0.5's `.mutation/store` in the repository. 0.0.6 can't read this version's index: to go back to it, give it a home of its own (`MUT_HOME`), where it builds its index again.
+- **Restart a studio of 0.0.6**, and turn its watched folders on again with `mutation storage watch on FOLDER`: this version doesn't read the old list.
+- **SQL, openCypher and scripts over JSON or CSV**: most relations and columns were renamed, and the kinds of `query` print the new columns. A statement that names an old relation exits 2; a rule in `mutation.yml` whose `sql:` does so blocks (exit 3, `not_understood`). [The table](#renamed-relations) gives the new names, and `mutation config validate` names every rule to mend, each with its line.
+- **Rules of the form `guard` and `target`** in `mutation.yml` are not understood any more, and they block too. `mutation config validate` finds them.
+- **Run `mutation install hooks` again.** The hooks 0.0.6 wrote let every push through. The new pre-push hook refuses a push that breaks a rule, and also one it can't judge.
+- The first push to an empty remote has nothing to compare with: the hook judges it by the rules alone.
+- **A CI job that runs `mutation storage prune --keep`, `--older-than` or `--grace` fails** (exit 2): the flags are gone in this version, and so is `store.max`. See [Known limits](#known-limits).
+- **A CI that clones with `--depth` and keeps its home** builds anew whenever the cut moves. Clone whole (`fetch-depth: 0`) to reuse the index.
+
+### Added
+
+- `mutation query review`: a change on one page, before you commit or merge it. It gives the definitions changed, what depends on them, the tests that reach them, the measures that got worse, the order to read the files in and the decision of your rules, each with the command that opens it. It reads the worktree, a commit or `--at A..B`.
+- `mutation query impact` and `mutation query tests` without a key answer for a change: what depends on it, and which tests reach it. `tests --selectors pytest` (or `unittest`) prints names a runner takes.
+- `mutation query uses`, `imports`, `duplicates` and `history` (churn, hotspots, ownership, files that change together).
+- `mutation install agent --after-edit --agent claude` (or `codex`): a hook that shows the agent, after each edit, the calls and references the edit broke and the rules it newly breaks.
+- A name or a text is searched whatever its case. `--case` makes the case count, `--like` and `--fuzzy` match a part or a misspelling, `--in` keeps to code, strings or comments.
+- `--next TOKEN` gives the next page of an answer cut by `--rows`, at the state the first page read.
+- `--memory` (`MUT_MEMORY`) bounds the memory of the process. `--exclude` and `exclude` in `mutation.yml` name files that are never opened, `mutation context` takes lines of a file (`src/app.rs:10-40`), and `context --reuse` leaves out code already given.
+- Variables of the environment are definitions: `mutation query references DATABASE_URL` finds who sets and who reads one.
+- Routes of web frameworks: a client's request leads to the handler that serves it, for the frameworks known; an import of one that isn't known is told.
+- **Links in more languages.** C# (its names, types, members and calls), OCaml, Haskell, Elm, PureScript, Nix, Terraform, Vue and Svelte components have links between uses and definitions where they had few or none. Java, Kotlin and C have several times more right ones than in 0.0.6. A call through an interface or a base knows what may run in its place in fourteen languages.
+- **Links in the other languages too**: Swift, PHP, Ruby, Scala, Dart, D, Lua, Zig, Solidity, Perl, shell scripts and others name more definitions and link more uses. [Languages](docs/languages.md) counts what each one gives.
+- TypeScript and JavaScript: a value made in another place keeps its type (`const store = make()`), and the properties of a returned object (`return { width }`) are definitions with their uses. Python: names that take a value apart (`a, b = f()`, `for k, v in d.items()`) have types, so calls on them are linked.
+- The number of a function's paths (`complexity.npath`), its handlers (`handlers.*`) and its copies are measured for PureScript, Julia, Common Lisp, Scheme and Clojure as well.
+- [Languages](docs/languages.md): what the index gives of each language, and how right its links are.
+
+### Changed
+
+- **`mutation run` builds HEAD first, then your worktree, then the last 100 commits, newest first**, and each can be asked as soon as it is built. 0.0.6 went from the oldest commit to HEAD. So HEAD is ready after about 0.5 s on NestJS and 1.7 s on PowerShell, where a first run told it after 10 s and 6 s. Stop it with Ctrl-C and the next run goes on. `history: 0` in `mutation.yml`, or `MUT_HISTORY=0`, keeps to HEAD and the worktree.
+- `run --format json` lists the newest entry first (the worktree, HEAD, then the history), where it was the last. Find a commit by its `commit`, not by its place. The files to fix first (`quality.fix`) are gone from it: the text names a command that lists them.
+- **The gate** (`query metrics --judge`, `query review`, the pre-push hook):
+  - A fall of a repository's own score (`structure.*`) is told and refuses nothing, unless a rule or `--tolerance N` says how far it may fall. `--tolerance 0` brings the old gate back.
+  - A rule proven broken exits 3, also where 0.0.6 said 4 because another value was unknown.
+  - A rule that can't be decided is `left_out`, with the first place and the count, and exits 0 where it was 4. No flag refuses it: a pipeline that must reads the records whose `state` is `left_out`.
+  - For `--at A..B` the rules are the base's, so a change can't loosen its own. `--settings head` reads the head's.
+- **Exit codes.** 5 is gone: a form this version doesn't take exits 2 and says what it takes. `mutation run` exits 4 where it had to leave something out of the index, a file you may not read among it (it stopped with 1), and names it with `-v`. A fault of the program itself is `defect` in place of `io`, still 1.
+- **An answer says what it may be missing.** `partial: unlinked` tells that places write the name you ask and have no link, and prints the statement that lists them. `callees` and `uses` tell how many calls of the function have no target. SQL and openCypher say the same as the kinds. Expect fewer answers called `complete`: 0.0.6 used the word where it didn't know.
+- A use that no proof calls a library's is `unresolved` where it was `external`, save in Java, Kotlin, TypeScript, JavaScript, Vue and Svelte ([Known limits](#known-limits)).
+- `query callers` also gives calls that may reach the definition through an interface or a base, and its name in a macro's tokens. `query path` gives one row for the whole path, not one a step.
+- Metrics that change without your code: `complexity.npath` counts one way in every language, so it is higher in some functions (`assert` in C, conditions behind a statement in Perl and Ruby, Haskell's equations) and lower in others (defaults of parameters, `${x:-y}` in shell scripts); it has no value where a part of the function is decided by `#if`. `complexity.cyclomatic` and `complexity.cognitive` count more constructs in Kotlin, Rust, C#, TypeScript, Swift, Ruby, shell scripts and others, and fewer in Go (`for {}`), C and C++ (`for (;;)`), and with them move `complexity.mass`, `maintainability.index`, the share of eroded code and the scores: a limit on any of these may be crossed by code you didn't touch. A function's attributes and annotations count among its lines, so its mass rises and its maintainability falls. Where a branch of an `#if` is left unread, these figures say at least, or at most, and no longer `exact`. `coupling.fan_out` is told as a lower bound, and `coupling.unreached` as at most 1 where a use may be hidden, so a `max` on them seldom refuses. A line changed counts as added and removed in `history.*`, as git counts. Copied code and its share are `unsupported` for languages whose code isn't compared (CSS, SQL, HCL and others), where they were 0.
+- A function's attributes, annotations and decorators written on lines of their own count as its lines, so `complexity.mass` and `maintainability.index` of such a function move: a Rust test with `#[test]` goes from 1.732 to 2.000 and from 77.70 to 74.97. A limit on either may be crossed.
+- Copies (`duplicates`, `similar_pairs`, `duplication.*`) are compared by what the code calls, no longer by what it reads, and a call on a method's own object matches across classes. Pairs near the bound of 0.9 may appear or go: functions that differ only in the names of the routines they call may now stand below it.
+- A folder is taken for someone else's code only where its path proves it (`node_modules/`, `vendor/`, a version in the name). `dist/`, `cache/`, `deps/`, test fixtures and code under `docs/` or `examples/` count as yours, so scores and lists of unused code move. `linguist-vendored` in `.gitattributes` still decides.
+- Files of no known language are indexed as plain text. Values in `.env` files are never shown, only their names.
+- By default a build may use most of the memory that is free, and writes what doesn't fit into the home, not into the system's temporary folder. On a small machine set `--memory`.
+- A query is no longer cut by a limit of work of ours; `--work N` sets one.
+- `mutation context FILE` gives the file alone; `--depth 1` adds what it uses and what uses it. A file past the 8,000 tokens of the default needs a greater `--budget`.
+- MCP: four tools. `treemap` is a part of `metrics`, and an answer takes 4,000 tokens by default (`context` 8,000), the rest by `next`.
+- The studio's link has no token, `q` or Ctrl-C stops it at once with exit 0, and it also builds every linked worktree of a repository: `studio.worktrees: named` (`MUT_STUDIO_WORKTREES=named`) in your `config.yml` keeps to those you named or opened. It removes the index of a worktree gone from the disk for an hour, and of a repository gone for 24: `store.cleanup: false` (`MUT_STORE_CLEANUP=0`) turns that off.
+- `mutation config show` reads the settings of the state last indexed. `summary_comment` and `labels`, as the documents called them, are `review.summary` and `review.labels`.
+- `file_history` at a worktree's save lists what differs from the commit it stands on, with added and removed lines, where it listed what changed since the save before it, with none. `observation_changes` still tells each save's own step.
+
+### Fixed
+
+- After a commit, a pull or a rebase under a running studio, the history holds the new commits at once.
+- A worktree counts as one change over its commit, however many times you saved. `revision_id` of a worktree is one value in every relation, so joins with `revisions` give rows.
+- A clone cut by `--depth` answered with a wrong history once it was fetched whole. It is built again.
+- A temporary file that an editor renames away no longer stays in the answers.
+- One file that can't be read no longer ends the whole run.
+- A repository with hundreds of thousands of files in one folder, beside as many other folders, is indexed, where 0.0.6 could stop at once with an error about memory.
+- An update of a large repository after a small commit takes far less work: 0.6 s where it was 12 on a repository of 27,000 files.
+- Kotlin's `main`, functions named only in a macro or an attribute, and exported functions are no longer told unused with certainty.
+- The fix printed under an answer is a command that the program takes.
+
+### Removed
+
+- `store.max`, `MUT_STORE_MAX`, `MUT_STATES`, and `storage prune --keep`, `--older-than` and `--grace`.
+- The `pre-commit` hook, which let everything through.
+- The exit code 5.
+
+### Known limits
+
+- **Links are not yet the compiler's.** Of all uses of a repository's own definitions, uses of local variables left aside, this share leads to the definition the language's compiler or indexer names:
+
+  | Language | Repository | 0.0.6 | 0.0.7 |
+  | --- | --- | --- | --- |
+  | Rust | Mutation itself | 93.5% | 94.6% |
+  | Go | Kubernetes | 95.3% | 96.7% |
+  | Python | Django | 97.1% | 98.2% |
+  | Shell | nvm | 81.1% | 97.0% |
+  | Java | Guava | 0.7% | 96.3% |
+  | Java | Apache Commons Lang | 38.6% | 91.9% |
+  | TypeScript | NestJS | 94.9% | 96.3% |
+  | TypeScript | Mutation itself | 88.1% | 93.0% |
+  | TypeScript | Excalidraw | 88.6% | 91.5% |
+  | R | dplyr | 21.0% | 92.4% |
+  | Vue | Element Plus | 0.0% | 83.8% |
+  | C# | MediatR | 0.0% | 80.2% |
+  | Svelte | Svelte itself | 0.0% | 78.3% |
+  | Kotlin | detekt | 58.4% | 75.2% |
+  | Kotlin | Ktor | 32.3% | 59.9% |
+  | JavaScript | ESLint | 68.4% | 69.1% |
+  | Ruby | Rails | 36.7% | 68.3% |
+  | Dart | dart_style | 23.1% | 63.9% |
+  | C | curl | 14.8% | 79.5% |
+  | C | libuv | 10.0% | 65.2% |
+  | C++ | LevelDB | 5.5% | 63.2% |
+  | C++ | {fmt} | 9.5% | 48.8% |
+  | Swift | SwiftNIO | 22.5% | 51.0% |
+  | Lua | Neovim | 0.3% | 48.9% |
+  | PowerShell | PowerShell itself | 0.0% | 1.1% |
+
+  The rest is missing or leads elsewhere, and an answer doesn't always say so. **C, C++, Lua, Swift and PowerShell are weak**: take their callers and impact as leads, and expect next to none in PowerShell. JavaScript stands where it did. PHP, Scala and the other languages not named here have no figure.
+- With far more right links come some more wrong ones in Kotlin: on Ktor 77,474 right and 756 wrong, where 0.0.6 had 41,756 and 597; on detekt 29,193 and 333, where it had 22,681 and 54.
+- A call of an overloaded name may name another overload, or several: in Kotlin, Scala, Groovy, Swift, D, TypeScript and Java.
+- In Java, Kotlin, TypeScript, JavaScript, Vue and Svelte a name that nothing here answers is told `external` with no proof. Most are a library's (96% to 99% where we measured), and a few are your own code that we failed to link.
+- `query impact` and `query tests` may say `complete` though a use with no link reaches further: ask `query callers` of a function on the way.
+- In VB.NET and ReScript a parameter named as its type (`circle As Circle`) gives no use of the type, in Clojure a type hint of an imported record gives none, and Lua's tests outside a test folder aren't told as tests; a note stands beside such an answer, and it still says `complete`.
+- In Dart a call of a method that a base class gives (`circle.label()`) is told `external`.
+- C++: where a repository holds copies of one class in several folders, as Flutter's plugins do, `dispatch_targets` and `overrides` also tie each copy to the others: most of those rows are false.
+- **An answer doesn't tell of code the parser couldn't read.** In a file that is broken, or that the parser misreads, a name in the unread part is found by nothing: `query find` may give no row and say `complete`. `mutation query sql "SELECT path, value FROM metrics WHERE level = 'file' AND metric = 'size.parse_errors' AND value > 0"` lists such files. Large Pascal files with many conditionals are often read in part: in mORMot 2,534 of 23,996 routines have no definition.
+- In a language whose names share one scope for the whole program, the graph of modules and every measure by module (`--level module`) take all of a repository's files of that language as one module: C, C++, Objective-C, GLSL, Metal, Ada, Assembly, Fortran, Perl, Protocol Buffers, Ruby, SQL, SystemVerilog, VHDL and Tcl. In Java, C# and PHP so are the files that name no package or namespace. In 0.0.6 each file of Fortran was a module of its own, and Perl had none.
+- `coupling.unreached` may call code unused that a library or the runtime runs. Look at `query callers` before you delete.
+- The scores (`structure.equality`, `structure.quality`) say `exact` though a function they count leaves a branch of an `#if` unread. `metric_changes` calls two values known only as bounds `incomparable`, so a sum of complexity over such a function shows neither better nor worse; a rule with `worsen` still judges it.
+- **An index only grows.** This version removes no commit or saved state of one by age or size, and has no ceiling for the home. Each save under a running studio adds about 0.1 MB. To shrink one: `mutation storage prune --namespace PATH --force`, then index again. The ceiling (`store.max`), `--keep`, `--older-than` and the thinning of saved states come back after this version.
+- With the home in memory (`/dev/shm`, a `/tmp` on tmpfs, as in some containers and CI), what lies there isn't counted in the memory budget. Give the container the budget, the size of the index and room for temporary files: on a repository of chasm's size with a budget of 310 MiB that was 838 MB, where a home on a disk took 359 MB.
+- **Indexing from nothing costs more than in 0.0.6**, since far more links, paths and copies are found. A plain first run of HEAD and the worktree alone (`MUT_HISTORY=0`) executes 1.4 times the instructions on Django, 1.5 on NestJS, 2.0 on Guava, 2.6 on Ktor, 3.2 on Rails and 4.0 on PowerShell, at the default settings on 64 CPUs, and takes more memory. In Pascal it is about 2.5 times on Lazarus, for four times the uses; the new links of C and C++ add 0.7 to 2.6%. A whole first run, with its 100 commits, takes longer on some repositories and less on others (64 CPUs beside other work, the two versions in turns, the better of two runs):
+
+  | Repository | Time, 0.0.6 | 0.0.7 | Memory, 0.0.6 | 0.0.7 |
+  | --- | --- | --- | --- | --- |
+  | PowerShell | 5.5 s | 8.0 s | 185 MB | 542 MB |
+  | Rails | 17 s | 27 s | 219 MB | 548 MB |
+  | Ktor | 12 s | 13 s | 179 MB | 411 MB |
+  | NestJS | 11 s | 9 s | 148 MB | 300 MB |
+  | Django | 11 s | 7 s | 262 MB | 449 MB |
+  | Guava | 19 s | 13 s | 221 MB | 433 MB |
+
+  An update after a small commit takes about half the work it did. One that adds, removes or moves a file works again only on the files that use what it gives. Two cases still take far more: TypeScript with `baseUrl` set to the root in its configuration, where an added file looks at the whole repository again, and Ruby, where a file opens a module that hundreds of others open (Rails' `ActiveSupport`).
+
+### Legal
+
+- The privacy notice 1.7 (effective 2026-12-28) applies to 0.0.7 and later, where it named 0.1.0. What a version sends hasn't changed: its update, and nothing else. It says that today's versions pass by the Telemetry settings with a warning, where it said that they refuse them.
+- [Legal documents](docs/legal.md) 1.4 (effective 2026-12-28) is a guide for users alone: which documents apply, to what, who publishes `mutation` and how to reach us, with the main terms and their sections. The publisher's own notes are gone. No term of a licence or notice changes by it.
+- The security policy 1.6 (effective 2026-12-28): its example names an archive of 0.0.7.
+
+### Renamed relations
+
+| 0.0.6 | 0.0.7 |
+| --- | --- |
+| `calls`, `callers`, `callees` | `uses` with `WHERE is_call`: `source_id` is the caller, `target_id` the callee |
+| `references`, `referrers` | `uses`; the places with no link are in `reference_sites` |
+| `importers` | `uses` with `use_kind = 'import'` |
+| `definitions."order"`, `label`, `start`, `end`, `parent`, `flags` | `definitions.id` (`PATH#N`), `category`, `start_byte`, `end_byte`, `parent_id`, `is_test`, `visibility` and `definition_marks` |
+| `uses.kind`, `how`, `start`, `end`, `caller_order`, `target_order` | `use_kind`, `certainty`, `start_byte`, `end_byte`, `source_id`, `target_id` |
+| `files.state`, `bytes`, `test`, `vendored`, `generated`, `documentation`, `content` | `read_status` and `skip_reason`, `byte_count`, `is_test`, `is_vendored`, `is_generated`, `is_documentation`, `content_id` |
+| `metrics.revision`, `order`, `stated` | `revision_id`, `id`, `status` |
+| `measures`, `structure`, `modules` | `metrics` at its `level` |
+| `graph`, `module_graph`, `definition_graph`, `outline` | `graph_units` and `dependency_graph(...)`; the figures in `metrics` |
+| `module_dependencies`, `definition_dependencies`, `outline_dependencies`, `outline_neighbors` | `dependencies` with its `graph_kind`, or `dependency_graph(...)` |
+| `definition_reach`, `definition_cheapest_path` | `reach`, `cheapest_path` with `graph_kind` |
+| `impact_matrix`, `definition_impact_matrix` | `change_reach` |
+| `tests_reaching` | `test_reach` |
+| `similar`, `duplicated` | `similar_pairs`, `duplicates` |
+| `ts_matches` | `ts_hits` |
+| `series`, `exact_series` | `metric_history`; one line followed back, `metric_lineage` |
+| `metrics_delta` | `metric_changes` |
+| `churn` | `file_history` with `GROUP BY`; `mutation query history --of churn --at A..B` |
+| `cochange` | `cochanges` |
+| `definition_change_size` | `change_size` with `graph_kind` |
+| `commits`, `parents` | `revisions`, `revision_parents` |
+| `module_changes` | `file_history` with its `module_id` |
+| `changes.kind`, `from_path`, `added`, `removed` | `change_kind`, `before_path`, `added_lines`, `removed_lines` |
+| `states`, `saves` | `observations` |
+| `save_changes`, `save_buckets` | `observation_changes`, `observation_buckets` |
+| `save_extent`, `roots` | `index_extent` |
+
+In openCypher the edge kinds are the same, with `HOLDS`, `MAY_DISPATCH_TO` and `TESTS` new; the node `Module` is `ModuleDeclaration`, and the properties are the columns above. `mutation query schema --relation NAME` gives the columns of one relation, and `--print-sql` the statement of a kind.
+
 ## [0.0.6] - 2026-12-14
 
 ### Added
