@@ -12,6 +12,8 @@ This release has a new index, links in many more languages, and answers that say
 - **Restart a studio of 0.0.6**, and turn its watched folders on again with `mutation storage watch on FOLDER`: this version doesn't read the old list.
 - **SQL, openCypher and scripts over JSON or CSV**: most relations and columns were renamed, and the kinds of `query` print the new columns. A statement that names an old relation exits 2; a rule in `mutation.yml` whose `sql:` does so blocks (exit 3, `not_understood`). [The table](#renamed-relations) gives the new names, and `mutation config validate` names every rule to mend, each with its line.
 - **Rules of the form `guard` and `target`** in `mutation.yml` are not understood any more, and they block too. `mutation config validate` finds them.
+- **Your figures move though your code doesn't.** Complexity, maintainability, copies and the scores are counted in another way ([Changed](#changed)). Run `mutation query metrics --judge` on your main branch and set your limits anew.
+- **A fall of a score no longer refuses a change.** Write a rule with `worsen`, or give `--tolerance 0`, to keep the old gate.
 - **Run `mutation install hooks` again.** The hooks 0.0.6 wrote let every push through. The new pre-push hook refuses a push that breaks a rule, and also one it can't judge.
 - The first push to an empty remote has nothing to compare with: the hook judges it by the rules alone.
 - **A CI job that runs `mutation storage prune --keep`, `--older-than` or `--grace` fails** (exit 2): the flags are gone in this version, and so is `store.max`. See [Known limits](#known-limits).
@@ -19,7 +21,7 @@ This release has a new index, links in many more languages, and answers that say
 
 ### Added
 
-- `mutation query review`: a change on one page, before you commit or merge it. It gives the definitions changed, what depends on them, the tests that reach them, the measures that got worse, the order to read the files in and the decision of your rules, each with the command that opens it. It reads the worktree, a commit or `--at A..B`.
+- `mutation query review`: a change in six rows, before you commit or merge it. It counts the definitions changed, what depends on them, the tests that reach them, the measures that got worse, the order to read the files in and the decision of your rules, each with the command that opens it. It reads the worktree, a commit or `--at A..B`.
 - `mutation query impact` and `mutation query tests` without a key answer for a change: what depends on it, and which tests reach it. `tests --selectors pytest` (or `unittest`) prints names a runner takes.
 - `mutation query uses`, `imports`, `duplicates` and `history` (churn, hotspots, ownership, files that change together).
 - `mutation install agent --after-edit --agent claude` (or `codex`): a hook that shows the agent, after each edit, the calls and references the edit broke and the rules it newly breaks.
@@ -121,6 +123,9 @@ This release has a new index, links in many more languages, and answers that say
 - C++: where a repository holds copies of one class in several folders, as Flutter's plugins do, `dispatch_targets` and `overrides` also tie each copy to the others: most of those rows are false.
 - **An answer doesn't tell of code the parser couldn't read.** In a file that is broken, or that the parser misreads, a name in the unread part is found by nothing: `query find` may give no row and say `complete`. `mutation query sql "SELECT path, value FROM metrics WHERE level = 'file' AND metric = 'size.parse_errors' AND value > 0"` lists such files. Large Pascal files with many conditionals are often read in part: in mORMot 2,534 of 23,996 routines have no definition.
 - In a language whose names share one scope for the whole program, the graph of modules and every measure by module (`--level module`) take all of a repository's files of that language as one module: C, C++, Objective-C, GLSL, Metal, Ada, Assembly, Fortran, Perl, Protocol Buffers, Ruby, SQL, SystemVerilog, VHDL and Tcl. In Java, C# and PHP so are the files that name no package or namespace. In 0.0.6 each file of Fortran was a module of its own, and Perl had none.
+- `--min` on a score (`structure.*`) refuses every repository: it compares your points with a share from 0 to 1. Write the limit into `mutation.yml` as a share: `min: 0.35` for 3,500 points.
+- `mutation query history --of hotspots` lists the files whose complexity isn't measured before the hottest ones.
+- The scores of modularity, acyclicity and depth name no files that cost them the most yet.
 - `coupling.unreached` may call code unused that a library or the runtime runs. Look at `query callers` before you delete.
 - The scores (`structure.equality`, `structure.quality`) say `exact` though a function they count leaves a branch of an `#if` unread. `metric_changes` calls two values known only as bounds `incomparable`, so a sum of complexity over such a function shows neither better nor worse; a rule with `worsen` still judges it.
 - **An index only grows.** This version removes no commit or saved state of one by age or size, and has no ceiling for the home. Each save under a running studio adds about 0.1 MB. To shrink one: `mutation storage prune --namespace PATH --force`, then index again. The ceiling (`store.max`), `--keep`, `--older-than` and the thinning of saved states come back after this version.

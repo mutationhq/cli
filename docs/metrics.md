@@ -28,7 +28,7 @@ mutation query duplicates
 | Equality, `structure.equality` | Is complexity spread evenly over the functions? | A few functions that hold most of it |
 | Redundancy, `structure.redundancy` | How little code is dead or copied? | Functions nothing reaches, and copies |
 
-Each score names the files that cost it the most:
+Equality and redundancy name the files that cost them the most (`structure.equality.cost`, `structure.redundancy.cost`). The other three name none yet:
 
 ```sh
 mutation query metrics --level file --metric structure.equality.cost
@@ -46,6 +46,9 @@ A score compares a repository with itself over time. It isn't a mark to compare 
 | `maintainability.index` | From 0 to 100, higher is better: size, complexity and vocabulary in one figure |
 | `coupling.fan_in`, `coupling.fan_out` | Who calls this, and what it calls. A high fan-in is code to change with care |
 | `graph.reached` | The blast radius: how many files or folders depend on this one, directly or through others |
+| `complexity.friction` | *Friction* in the studio: like the eroded share, but over every limit from 8 to 20 in place of 10 alone, and only the part above a limit counts. Lower is better |
+| `graph.untested` | *Beyond test reach* in the studio: the files that no test file reaches through the links. It isn't coverage: nothing is run |
+| `graph.risk` | *Risk by file* in the studio: the complexity of a file that no test reaches, times one more than the files that depend on it |
 | `coupling.unreached` | Functions that nothing in the repository reaches. Read `mutation query callers` before you delete: a library or a runtime may call them |
 | `history.changes`, `history.hotspot` | How often a file changes, and that times its complexity: where change meets complexity is where to begin |
 
@@ -55,8 +58,8 @@ The numbers of a limit (10, 20) are common practice, not a rule of the program: 
 
 ```sh
 mutation query sql "SELECT path, value FROM metrics WHERE metric = 'history.hotspot' AND level = 'file' AND value > 0 ORDER BY value DESC LIMIT 20"
-mutation query history --of churn --at HEAD~50..HEAD
-mutation query metrics src --level file     # everything about a folder's files
+mutation query history --of churn --at HEAD~50..HEAD  # how often each file changed, by path
+mutation query metrics FOLDER --level file --metric complexity.cognitive  # one metric of a folder's files; without --metric every one
 mutation query history --of ownership
 mutation query sql "SELECT id, value FROM metrics WHERE metric = 'complexity.cognitive' AND level = 'definition' AND value > 15 ORDER BY value DESC LIMIT 20"
 ```
@@ -74,16 +77,18 @@ invariants:
   - id: quality-holds
     metric: structure.quality
     level: repository
-    worsen: 0
+    worsen: 0.01
 ```
 
-`mutation query metrics --judge` decides it and exits 3 where it is broken. Over a change (`--at main..HEAD`) only what the change broke counts, so an old repository can start with the limit it wants. `mutation install hooks` runs it before each push. More in [configuration](configuration.md#invariants) and [commands](commands.md#rules).
+In `mutation.yml` a score is a share from 0 to 1: `worsen: 0.01` lets it fall by 100 of its 10,000 points, `worsen: 0` refuses a fall of a single point, and `min: 0.35` asks for 3,500. `--tolerance` on the command line counts in points.
+
+`mutation query metrics --judge` decides it and exits 3 where it is broken. Over a change (`--at main..HEAD`) only what the change broke counts, so an old repository can start with the limit it wants. Without `--at` every place past the limit counts. The rules are read at the base, so a new rule judges from the change after it; `--settings head` tries it at once. `mutation install hooks` judges each push the same way. A first push to an empty remote is judged whole. More in [configuration](configuration.md#invariants) and [commands](commands.md#rules).
 
 ## Compare a change
 
 ```sh
-mutation query review --at main..HEAD                        # the change on one page, its measures that got worse among them
-mutation query metrics --delta --at main..HEAD               # each metric of the files changed, before and after: better, worse, new, gone
+mutation query review --at main..HEAD                        # the change in six rows: how many measures got worse among them, and the command that lists each
+mutation query metrics --delta --at main..HEAD               # each metric of the files changed, before and after: better, worse, same, new, gone or incomparable
 mutation query metrics --level repository --at main..HEAD    # the repository's figures, commit by commit
 ```
 
@@ -93,7 +98,9 @@ Each value carries a status. `exact` is counted whole; `lower_bound` and `upper_
 
 ## All metrics
 
-By family, in the program's words. "Better" is empty where neither direction is; "all" levels are the definition, the file, the folder, the module and the repository. JSON gives a value in whole numbers with its scale beside it; text shows it in its unit.
+By family, in the program's words. "Better" is empty where neither direction is; "all" levels are the definition, the file, the folder, the module and the repository. A rule in `mutation.yml` has one more, `callable`: the functions, methods and closures. In SQL and in `--level` they are at `definition`.
+
+`query metrics --format json` gives a value as a whole number with its scale beside it (55595 and 1000 are 55.595). Text and `query sql` give it in its unit, a score as a share from 0 to 1.
 
 ### Complexity
 

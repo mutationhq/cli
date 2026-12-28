@@ -39,7 +39,7 @@ A definition's key is its name (`run`), its identity `PATH#N` (`src/app.rs#3`) w
 | Is my change complete? | `mutation query review` |
 | Where does this text stand, in code, strings or comments? | `mutation query search '<text>'` |
 | Size and complexity | `mutation query metrics <path> --level file` |
-| What changes most, and who knows it? | `mutation query history <path> --of hotspots --at HEAD~50..HEAD`, `mutation query history <path> --of ownership` |
+| What changes most, and who knows it? | `mutation query history <path> --of hotspots --at HEAD~50..HEAD` (files whose complexity isn't measured come first), `mutation query history <path> --of ownership` |
 | Is this code copied elsewhere? | `mutation query duplicates <path>`, `mutation query similar <key>` |
 | Anything else | `mutation query sql '...'` or `mutation query cypher '...'` |
 

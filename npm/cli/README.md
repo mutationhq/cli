@@ -35,11 +35,12 @@ By installing or using `mutation` you accept the [Mutation CLI License](https://
 ## Ask your code
 
 ```sh
+# put a function of yours in place of `run`
 mutation query callers run               # what calls a definition
 mutation query impact run                # what depends on it
 mutation query tests run                 # the tests that reach it
 mutation query review --at main..HEAD    # what a branch changed, reaches and must test, and your rules' decision
-mutation query metrics src --level file  # complexity, maintainability, copies and history, file by file
+mutation query metrics FOLDER --level file --metric complexity.cognitive  # one metric of a folder's files; without --metric every one
 mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY language'
 mutation query cypher "MATCH (c)-[:CALLS]->(t {name: 'run'}) RETURN c.name"
 ```
@@ -60,6 +61,6 @@ Links are best in Rust, Go, Python, TypeScript, Java, shell scripts and R, and w
 
 ## License
 
-This package holds only the launcher, under the MIT License ([`LICENSE`](LICENSE)). The `mutation` binary it runs comes in a platform package and is under the [Mutation CLI License](https://github.com/mutationhq/cli/blob/main/LICENSE-BINARY), published only by Mutation; byte-identical copies from registry mirrors, proxies and caches are covered. `mutation` is free for personal and commercial use in a person's workstation development session, including agents and git hooks within that session. Pipeline Use is free for Public Repositories and Personal Non-Commercial Projects. Other Pipeline Use requires a paid Runner License from [mutation.sh/pricing](https://mutation.sh/pricing) after one 15-day evaluation per organization or independent individual. Hosted and self-hosted workflows are treated alike. Licensing is a legal requirement; the Software performs no license check. See sections 1.14–1.17 and 3.4 of the [licence](https://github.com/mutationhq/cli/blob/main/LICENSE-BINARY) for the definitions and evaluation rules. What each version sends over a network: [privacy notice](https://github.com/mutationhq/cli/blob/main/docs/privacy.md). Report issues at [mutationhq/cli](https://github.com/mutationhq/cli/issues).
+This package holds only the launcher, under the MIT License ([`LICENSE`](LICENSE)). The `mutation` binary it runs comes in a platform package and is under the [Mutation CLI License](https://github.com/mutationhq/cli/blob/main/LICENSE-BINARY), published only by Mutation; byte-identical copies from registry mirrors, proxies and caches are covered. `mutation` is free for personal and commercial use in a person's workstation development session, including agents and git hooks within that session. Pipeline Use is free for Public Repositories and Personal Non-Commercial Projects. Other Pipeline Use requires a paid Runner License (write to support@mutation.sh) after one 15-day evaluation per organization or independent individual. Hosted and self-hosted workflows are treated alike. Licensing is a legal requirement; the Software performs no license check. See sections 1.14–1.17 and 3.4 of the [licence](https://github.com/mutationhq/cli/blob/main/LICENSE-BINARY) for the definitions and evaluation rules. What each version sends over a network: [privacy notice](https://github.com/mutationhq/cli/blob/main/docs/privacy.md). Report issues at [mutationhq/cli](https://github.com/mutationhq/cli/issues).
 
 Mutation and the Mutation logo are trademarks of Mutation; neither licence grants any right to use them, except to refer accurately to Mutation and its CLI.

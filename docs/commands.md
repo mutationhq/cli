@@ -98,10 +98,10 @@ Answer a question from the index; what the index lacks of it is indexed first. M
 | `tests [KEY]` | The tests that reach a definition or, with no key, a change, nearest first |
 | `path FROM TO` | A shortest path of calls from one definition to another, in one row |
 | `diff` | The definitions added, removed or changed between two revisions: the worktree against HEAD by default, `--at A..B`, or a commit (`--at REV`) against its first parent; `--order` gives the files in the order to read them |
-| `review` | A change on one page: its diff, what it reaches, its tests, the measures it made worse and the decision of your rules, each with the command that opens it |
+| `review` | A change in six rows: its diff, what it reaches, its tests, the measures it made worse (`movement`), the order to read the files in and the decision of your rules, each with its count and the command that opens it |
 | `search TEXT` | The words of a text as a phrase, whatever their case, in code, strings and comments (`--case`, `--rank`, `--in code,strings,comments`) |
 | `metrics [PATH...]` | The metrics of definitions, files, folders, modules or the repository (`--level`, `--metric`), at a revision, along `A..B`, or what a change moved (`--delta`); [judged by rules](#rules) with `--judge` |
-| `history [PATH...]` | Where change goes: `--of churn` and `--of hotspots` over commits you name (`--at HEAD~50..HEAD`), `--of ownership` and `--of cochange` up to one revision |
+| `history [PATH...]` | Where change goes: `--of churn` (by path) and `--of hotspots` (the highest first, after files whose complexity isn't measured) over commits you name (`--at HEAD~50..HEAD`), `--of ownership` and `--of cochange` up to one revision |
 | `descent [PATH...]` | Where each definition and file came from along `A..B`: born, moved, renamed |
 | `similar [KEY]` | The definitions alike in structure to one, or every pair alike |
 | `duplicates [PATH...]` | The groups of copied code |
@@ -119,7 +119,7 @@ mutation query sql 'SELECT path, name FROM definitions WHERE category = $1' --pa
 Before you commit or open a pull request:
 
 ```sh
-mutation query review --at worktree       # everything about your uncommitted change, on one page
+mutation query review --at worktree       # your uncommitted change in six rows, each with the command that opens it
 mutation query impact --at worktree       # what depends on what you changed
 mutation query tests --at worktree        # the tests that reach it
 mutation query review --at main..HEAD     # the same of a branch
@@ -141,9 +141,9 @@ One loss is not told yet: code that the parser couldn't read, in a broken file o
 
 ### Rules
 
-`invariants` in `mutation.yml` states what the repository expects of itself ([configuration](configuration.md#invariants)), and `query metrics --judge` decides it. Bounds may be given on the command line too: `--max complexity.cyclomatic=15`, `--min structure.quality=5000`, `--layer NAME=GLOB`, `--boundary FROM=TO`, `--tolerance N`.
+`invariants` in `mutation.yml` states what the repository expects of itself ([configuration](configuration.md#invariants)), and `query metrics --judge` decides it. Bounds may be given on the command line too: `--max complexity.cyclomatic=15`, `--min maintainability.index=50`, `--layer NAME=GLOB`, `--boundary FROM=TO`, `--tolerance N`.
 
-- In text, each value, rule and finding is a line of `key=value`, and the last line says how many are broken. `--past` keeps to what decides, and `--format json` is for programs:
+- In text, each value, rule and finding is a line of `key=value`, and the last line says how many are broken. `--past` leaves out the values and the rules that hold. Over a range it still gives old breaches, and falls that no rule of yours forbids, with `counted=false`: only what has `counted=true` decides. `--format json` is for programs:
 
   ```console
   $ mutation query metrics --judge --past --max complexity.cyclomatic=36
@@ -234,7 +234,7 @@ Serve the index to one coding agent's session: a Model Context Protocol server o
 | `config show [--at REV] [--settings REV]` | The repository's settings (by default those of the state last indexed, or the file on disk where nothing is), each key with its origin, the file's revision and digest; and the machine's settings, each with its source | 0 1 2 |
 | `config validate [FILE\|-] [--machine]` | Check one settings file strictly, by default the worktree's `mutation.yml` (with `--machine`, your `config.yml`); each invalid field and unknown key with its line and column | 0 1 2 |
 | `config schema [repository\|machine]` | The JSON Schema of a settings file | 0 |
-| `config init [--dry-run]` | Write `mutation.yml` with every default; never replaces an existing file | 0 1 |
+| `config init [--dry-run]` | Write `mutation.yml` with every default; where a settings file exists it writes nothing and exits 2 | 0 1 2 |
 
 Formats: `text`, `json`. See [configuration](configuration.md).
 
@@ -248,9 +248,9 @@ mutation install completions SHELL
 
 Set `mutation` up where it runs. Every file or block it writes is marked as Mutation's: running it again keeps it, a newer version replaces its own files, and `--remove` deletes only what is marked. `--dry-run` prints the plan and the command that applies it. A file of the same name that Mutation did not write is refused unless `--force`; the other steps still run, and the command exits 2 (`conflict`). Each step is a line on stderr (`✓ Wrote AGENTS.md`, `· Kept …`, `! Refused …`). Formats: `text`, `json`. Exits: 0 1 2.
 
-**`install agent`** writes the [`mutation` skill](../skills/mutation/SKILL.md) of this version into `.claude/skills/mutation` (Claude Code), `.agents/skills/mutation` (Codex and other agents) or `.kiro/skills/mutation` (Kiro), and a marked block of lines in `AGENTS.md`, with an `@AGENTS.md` import in `CLAUDE.md` for Claude Code. `--agent auto` (the default) picks the agents whose folder is in the repository or your home folder, a `CLAUDE.md`, or the agent session it runs in; with none found, `AGENTS.md` and `.agents/skills`. It changes no agent's settings or permissions. `--after-edit`, with `--agent claude` or `--agent codex` named, does only this: it adds a hook to the project's settings of that agent, which shows it, after each edit, the calls and references the edit broke and the rules it newly breaks. `--no-bash` leaves out shell commands. Read the hook in the agent before you trust it.
+**`install agent`** writes the [`mutation` skill](../skills/mutation/SKILL.md) of this version into `.claude/skills/mutation` (Claude Code), `.agents/skills/mutation` (Codex and other agents) or `.kiro/skills/mutation` (Kiro), and a marked block of lines in `AGENTS.md`, with an `@AGENTS.md` import in `CLAUDE.md` for Claude Code. `--agent auto` (the default) picks the agents whose folder is in the repository or your home folder, a `CLAUDE.md`, or the agent session it runs in; with none found, `AGENTS.md` and `.agents/skills`. It changes no agent's settings or permissions. `--after-edit`, with `--agent claude` or `--agent codex` named, does only this: it adds a hook to the project's settings of that agent, which shows it, after each edit, the calls and references the edit broke and the rules it newly breaks. `--no-bash` leaves out shell commands. Read the hook in the agent before you trust it. `mutation install agent --after-edit --agent claude --remove` takes it out; `--remove` without `--after-edit` leaves it.
 
-**`install hooks`** writes a pre-push hook where git runs hooks (`core.hooksPath`, else `.git/hooks`), or into `.husky/`; in lefthook's file it replaces Mutation's own entry, and for the pre-commit framework it prints the entry to add. **The hook refuses a push**: for each ref pushed it runs `mutation query metrics --judge` over the commits the remote lacks, and stops the push on any exit but 0: a broken rule, an incomplete answer, no base to compare with, or a `mutation` that is not on the `PATH`. A first push to an empty remote is judged by the rules alone, without a comparison. `git push --no-verify` passes it by. The hooks that versions up to 0.0.6 wrote let everything through; run `mutation install hooks` again to replace them. No pre-commit hook is written.
+**`install hooks`** writes a pre-push hook where git runs hooks (`core.hooksPath`, else `.git/hooks`), or into `.husky/`; in lefthook's file it replaces Mutation's own entry, and for the pre-commit framework it prints the entry to add. **The hook refuses a push**: for each ref pushed it runs `mutation query metrics --judge` over the commits the remote lacks, and stops the push on any exit but 0: a broken rule, an incomplete answer, no base to compare with, or a `mutation` that is not on the `PATH`. A first push to an empty remote is judged by the rules alone, without a comparison. `git push --no-verify` passes it by. The hooks that versions up to 0.0.6 wrote let everything through; run `mutation install hooks` again to replace them. No pre-commit hook is written any more: `--hook pre-commit` is there to remove one that an earlier version left.
 
 ```sh
 mutation install agent --dry-run     # what it would write, for which agents

@@ -20,6 +20,8 @@
   <img alt="The studio's Dashboard of nestjs/nest: maintainability 55.6, friction 6.1% and 1,306 duplicated lines over the last 100 commits, 391 files beyond the tests' reach, and two ranked lists, change hotspots led by injector.ts and risk by file led by orders.service.ts" src="docs/assets/studio-light.png" width="100%">
 </picture>
 
+The studio on [nestjs/nest](https://github.com/nestjs/nest). *Maintainability* runs from 0 to 100, higher is better. *Friction* is the share of complexity above what a function should hold, lower is better. A *hotspot* is a complex file that changes often. *Beyond test reach* counts the files that no test leads to.
+
 ## Install
 
 ```sh
@@ -51,6 +53,8 @@ Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and W
 </picture>
 </p>
 
+First the Map: each block is a file, its size the lines of code, its color the maintainability, green is good. Then Metrics: maintainability falls while the lines of code grow. Below, the review of a commit.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-review-dark.png">
   <img alt="A commit's review in the studio: three changed files in the order to read them, and the diff of fastify-adapter.ts with each line's complexity as a color at its edge" src="docs/assets/studio-review-light.png" width="100%">
@@ -68,7 +72,7 @@ Also installed as `mut`. Runs on macOS (Apple silicon), Linux (x64, ARM64) and W
 
 One studio runs per user. Its pages:
 
-- **Dashboard**: the repository's measures and their trend, its hotspots, its largest changes and who owns what.
+- **Dashboard**: the repository's measures and their trend, the files beyond the tests' reach, its hotspots, its riskiest files and its largest regressions. **Add widget** adds others, such as ownership and recent commits.
 - **Map**: folders and files by size and a metric of your choice, along the history, and the graph of their links.
 - **Metrics**: every measure over the last 100 commits, and the parts behind it.
 - **Commits** and **Local changes**, under Git: a change's files, and its **Impact**: what depends on it.
@@ -101,10 +105,13 @@ More in [commands](docs/commands.md#studio).
 
 **Fix first** names the weakest score that has files to show, and the command that lists them.
 
-Below that stand the measures of every function, file and folder: complexity (`complexity.cyclomatic`, `complexity.cognitive`, `complexity.npath`), `maintainability.index`, coupling (`coupling.fan_in`, `coupling.fan_out`), copies (`duplication.lines`), and from the history how often a file changes and where change meets complexity (`history.changes`, `history.hotspot`). The eight functions of nest that are hardest to follow, with `mutation query sql`:
+Below that stand the measures of every function, file and folder: complexity (`complexity.cyclomatic`, `complexity.cognitive`, `complexity.npath`), `maintainability.index`, coupling (`coupling.fan_in`, `coupling.fan_out`), copies (`duplication.lines`), and from the history how often a file changes and where change meets complexity (`history.changes`, `history.hotspot`). The eight functions of nest that are hardest to follow:
 
-```sql
-SELECT d.name, d.path, d.start_line, m.value FROM metrics m JOIN definitions d ON d.id = m.id WHERE m.metric = 'complexity.cognitive' AND m.value > 0 ORDER BY m.value DESC LIMIT 8
+```console
+$ mutation query sql "SELECT d.name, d.path, d.start_line, m.value
+    FROM metrics m JOIN definitions d ON d.id = m.id
+    WHERE m.metric = 'complexity.cognitive' AND m.value > 0
+    ORDER BY m.value DESC LIMIT 8"
 ```
 
 <picture>
@@ -112,9 +119,9 @@ SELECT d.name, d.path, d.start_line, m.value FROM metrics m JOIN definitions d O
   <img alt="The eight functions of nestjs/nest that are hardest to follow, by SQL: createRedactor with a cognitive complexity of 127, applyVersionFilter with 89, sse with 83, transform with 69 and four more, each with its file and line" src="docs/assets/cli-sql-light.svg" width="100%">
 </picture>
 
-- **See the worst:** a statement as above, `mutation query metrics src --level file` for a folder's files, `mutation query history --of hotspots --at HEAD~50..HEAD` for where change goes.
-- **Compare a change:** `mutation query review --at main..HEAD` lists the measures it made worse, `mutation query metrics --delta --at main..HEAD` each of them before and after.
-- **Hold a limit:** write it into `mutation.yml`. `mutation query metrics --judge` exits 3 where it is broken, and `mutation install hooks` runs it before each push.
+- **See the worst:** a statement as above, `mutation query metrics --level file --metric structure.equality.cost` for the files that cost the equality score the most, and [more statements](docs/metrics.md#see-the-worst), such as the files where change meets complexity.
+- **Compare a change:** `mutation query review --at main..HEAD` counts what the change touches, what it reaches, its tests and the measures it made worse (`movement`), gives the decision of your rules, and names the command that lists each. `mutation query metrics --delta --at main..HEAD` gives every measure of the changed files before and after.
+- **Hold a limit:** write it into `mutation.yml`. `mutation query metrics --judge` exits 3 where it is broken, in old code too. With `--at main..HEAD` only what the change broke counts, and `mutation install hooks` judges each push that way.
 
 ```yaml
 invariants:
@@ -126,11 +133,31 @@ invariants:
 
 What each figure means, and all 131 of them: [metrics](docs/metrics.md).
 
+### Gate a pull request
+
+On GitHub Actions:
+
+```yaml
+on: pull_request
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: npm install --global @mutationhq/cli
+      - run: mutation query review --at "origin/$GITHUB_BASE_REF..HEAD"
+```
+
+It exits 3 where the change breaks a rule of `mutation.yml`; what was broken before doesn't count. The rules are those of the base branch, so a new rule counts from the next pull request on. `fetch-depth: 0` is needed: a shallow clone lacks the base. To choose yourself when a new version comes in, pin it (`@mutationhq/cli@0.0.7`). For private repositories see the [license](#license).
+
 ## Ask your code
 
 Each query reads your worktree, as the files are on disk, and indexes what changed first; `--at` names a commit or a range:
 
 ```sh
+# put functions of yours in place of `refund` and `run`
 mutation query find refund               # the definitions named refund, each with its key and place
 mutation query callers run               # what calls a definition
 mutation query impact run                # what depends on it
@@ -142,16 +169,18 @@ mutation query sql 'SELECT language, COUNT(*) AS files FROM files GROUP BY langu
 Any other question is SQL or openCypher over the same graph. The definitions called most in [spf13/cobra](https://github.com/spf13/cobra), in SQL:
 
 ```console
-$ mutation query sql 'SELECT d.name, d.path, COUNT(*) AS callers
+$ mutation query sql 'SELECT d.name, d.path, COUNT(*) AS calls
     FROM uses u JOIN definitions d ON d.id = u.target_id WHERE u.is_call
-    GROUP BY d.name, d.path ORDER BY callers DESC LIMIT 3'
-name            path             callers
+    GROUP BY d.name, d.path ORDER BY calls DESC LIMIT 3'
+name            path             calls
 executeCommand  command_test.go  306
 Flags           command.go       197
 AddCommand      command.go       141
 ! partial: unlinked · 3 rows given
   uses the index does not give: 1 files, Makefile 1 (`$(call f,..)`, told as a use of the variable that holds its text)
 ```
+
+`partial` means that the answer may miss something, and the line under it says what. Here it is one use in a Makefile that the index doesn't link.
 
 What calls `ExecuteC`, in openCypher:
 
@@ -166,11 +195,11 @@ TestCompletionDoesNotMutateOsArgs  completions_test.go
 ✓ 5 rows in 0.00s
 ```
 
-An answer that may miss something says so and says why, as the SQL's does above: the index doesn't give every use in a Makefile. How right the links are differs by language: see [languages](docs/languages.md).
+How right the links are differs by language: see [languages](docs/languages.md).
 
-`mutation query schema` lists every relation and column, and the graph's labels and kinds.
+`mutation query schema --rows 5000` lists every relation, column and metric, and the graph's labels and kinds. `--relation NAME` gives one relation.
 
-A key is a definition's name, or its identity `PATH#N` where a name has several (`main.rs#3`), or a place, `PATH:LINE:COLUMN`; a name of none or of several exits 2 and lists them. Rows go to stdout and everything else to stderr, so `mutation query ... | head` and `--format json` (or `jsonl`, `csv`) work in scripts. `mutation query schema` lists what the index holds, and `--print-sql` shows the SQL behind any kind.
+A key is a definition's name. Where several share it, use the identity `PATH#N` (`main.rs#3`) or the place `PATH:LINE:COLUMN`. A name that several share exits 2 and lists them. A name that nothing has exits 2 too. Rows go to stdout and everything else to stderr, so `mutation query ... | head` and `--format json` (or `jsonl`, `csv`) work in scripts. `--print-sql` shows the SQL behind any kind.
 
 The kinds: `find`, `definition`, `outline`, `references`, `uses`, `callers`, `callees`, `importers`, `imports`, `impact`, `tests` (the tests that reach a definition or a change), `path`, `diff` (definitions added, removed or changed between two revisions), `review`, `search` (words in code, strings and comments), `metrics`, `history` (churn, hotspots, ownership, files that change together), `descent`, `similar`, `duplicates`, `schema`, and `sql` and `cypher` for anything else. Every one is in [commands](docs/commands.md).
 
@@ -206,7 +235,7 @@ In Kiro IDE: **Powers**, **Add Custom Power**, then import `https://github.com/m
 **Languages.** The code graph, with calls and impact, is best for Rust, Go, Python, TypeScript, Java, shell scripts and R: there 90% to 98% of all uses lead to the definition the compiler names, on the repositories measured. C#, Vue, Svelte, Kotlin, JavaScript, Ruby and Dart are behind them. C, C++, Lua, Swift and above all PowerShell are weak: take their callers and impact as leads, not as whole. Scala, Haskell, OCaml, PHP, SQL and others are linked too, more or less of each. For over 200 languages the index holds at least the files and their words. [Languages](docs/languages.md) says what each one gives.
 
 > [!TIP]
-> **Prefer it hosted?** [Mutation](https://mutation.sh) runs as a service on every pull request and merge request, on GitHub, GitLab and other git hosts, with results in the review and a console for your team.
+> **Want it hosted?** A service that reviews every pull request and merge request is in development. [Join the waitlist](https://mutation.sh).
 
 ## Signed releases
 
@@ -220,7 +249,7 @@ Each release carries a `SHA256SUMS` signed with cosign, a provenance statement a
 | 1 | Failed: I/O, an output not written, a corrupt store |
 | 2 | Usage: arguments, settings, or a revision or key that does not resolve; an `install` step refused |
 | 3 | `query metrics --judge` or `query review`: a rule is broken |
-| 4 | Incomplete answer or build |
+| 4 | Incomplete: a build that left files out, a partial answer under `--exact`, a `context` target larger than its budget, or `--no-index` past what is stored. Without `--exact` a partial answer exits 0 and says `partial` on stderr |
 
 In a script, 0 and 4 are completed runs; 1 and 2 mean `mutation` did not do the work, so never hide them with `|| true`.
 
@@ -235,4 +264,4 @@ This repository holds the CLI's docs, npm launcher, agent skills and releases; t
 
 ## License
 
-The `mutation` program is under the [Mutation CLI License](LICENSE-BINARY): free on your machine, including your agents and git hooks, and free in CI for public repositories and personal non-commercial projects; CI for other private repositories needs a [Runner License](https://mutation.sh/pricing). The docs, skills and npm launcher here are [MIT](LICENSE). See the [privacy notice](docs/privacy.md) and the [legal documents](docs/legal.md) for export and everything else.
+The `mutation` program is under the [Mutation CLI License](LICENSE-BINARY): free on your machine, including your agents and git hooks, and free in CI for public repositories and personal non-commercial projects; CI for other private repositories needs a Runner License, after one free 15-day evaluation for each organization: write to support@mutation.sh. The docs, skills and npm launcher here are [MIT](LICENSE). See the [privacy notice](docs/privacy.md) and the [legal documents](docs/legal.md) for export and everything else.

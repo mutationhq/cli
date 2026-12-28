@@ -12,10 +12,11 @@ Mutation reads the first of these present at the revision it reads, in this orde
 2. `.gitlab/mutation.yml` (or `.yaml`)
 3. `mutation.yml` (or `.yaml`) at the root
 
-`mutation config init` writes `mutation.yml` at the root with every default, and never replaces an existing file.
+`mutation config init` writes `mutation.yml` at the root with every default, and where a settings file exists it writes nothing and exits 2.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
+| `version` | `1` | The version of this file's form |
 | `invariants` | `[]` | [Rules](#invariants) the repository must hold, decided by `query metrics --judge`, `query review` and the pre-push hook |
 | `ignore` | `[]` | Globs of paths whose findings are dropped before the decision; the index still reads the files |
 | `exclude` | `[]` | Globs of files the index names and never opens: generated or bundled files |
@@ -42,7 +43,7 @@ invariants:
   - id: quality-holds
     metric: structure.quality
     level: repository
-    worsen: 0
+    worsen: 0.01
   - id: domain-is-pure
     boundary:
       from: ["src/domain/**"]
@@ -52,6 +53,7 @@ invariants:
 ```
 
 - `metric` with `max`, `min` or `worsen` (how far it may move for the worse from the base to the head), at a `level`: `callable`, `definition`, `file`, `folder`, `module` or `repository`. `mutation query schema` lists the metrics.
+  In `mutation.yml` a score is a share from 0 to 1: `worsen: 0.01` lets it fall by 100 of its 10,000 points, `worsen: 0` refuses a fall of a single point, and `min: 0.35` asks for 3,500. `--tolerance` on the command line counts in points.
 - `layers`: names with globs, the highest first; no file uses a file of a layer above its own. `boundary`: no file of `from` uses a file of `to`.
 - `sql` or `cypher`: a statement whose rows are the breaches, each with a column `path` (in openCypher `RETURN f.path AS path`); it names the relations of [the schema](../skills/mutation/references/queries.md).
 

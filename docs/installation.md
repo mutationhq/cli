@@ -1,6 +1,6 @@
 # Installation
 
-By installing or using `mutation` you accept the [Mutation CLI License](../LICENSE-BINARY): `mutation` is free for personal and commercial use in a person's workstation development session, including agents and git hooks within that session. Pipeline Use is free for Public Repositories and Personal Non-Commercial Projects. Other Pipeline Use requires a paid Runner License from [mutation.sh/pricing](https://mutation.sh/pricing) after one 15-day evaluation per organization or independent individual. Hosted and self-hosted workflows are treated alike. Licensing is a legal requirement; the Software performs no license check. See sections 1.14–1.17 and 3.4 of the [licence](../LICENSE-BINARY) for the definitions and evaluation rules. The licence states the rest of its rights and limits. The [privacy notice](privacy.md) says what each version sends over a network.
+By installing or using `mutation` you accept the [Mutation CLI License](../LICENSE-BINARY): `mutation` is free for personal and commercial use in a person's workstation development session, including agents and git hooks within that session. Pipeline Use is free for Public Repositories and Personal Non-Commercial Projects. Other Pipeline Use requires a paid Runner License (write to support@mutation.sh) after one 15-day evaluation per organization or independent individual. Hosted and self-hosted workflows are treated alike. Licensing is a legal requirement; the Software performs no license check. See sections 1.14–1.17 and 3.4 of the [licence](../LICENSE-BINARY) for the definitions and evaluation rules. The licence states the rest of its rights and limits. The [privacy notice](privacy.md) says what each version sends over a network.
 
 > [!WARNING]
 > The npm package named `mutation`, without a scope, is someone else's package, not Mutation's. Install `@mutationhq/cli`.
@@ -57,6 +57,8 @@ Each [GitHub Release](https://github.com/mutationhq/cli/releases) carries one ar
 
 ## Updates
 
+To turn updates off for good, write `update: off` in your `config.yml` ([configuration](configuration.md)). For one command or one shell, set `MUT_UPDATE=off`. `update: notify` tells you of a new release and downloads nothing.
+
 Installed from an archive, by Homebrew or by npm's global install, `mutation` updates itself one way, and never writes the files your installer put in place. When you run a command (any but `--version`, `--help`, `install completions`, `mcp` and `debug`) and its last look was 6 hours ago or more, it looks for a newer release on this repository's [GitHub Releases](https://github.com/mutationhq/cli/releases), so it checks about every 6 hours on a machine you use; by default a later command downloads that release in the background, checks it ([verifying releases](verifying-releases.md#what-mutation-checks-when-it-updates-itself)) and keeps it in `versions`, in its home folder:
 
 | System | The home |
@@ -82,6 +84,7 @@ To turn updates off: `update: off` in your `config.yml` ([configuration](configu
 ## Shell completions
 
 ```sh
+mkdir -p ~/.local/share/bash-completion/completions
 mutation install completions bash > ~/.local/share/bash-completion/completions/mutation
 mutation install completions zsh > "${fpath[1]}/_mutation"
 ```

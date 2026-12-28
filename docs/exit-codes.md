@@ -8,7 +8,7 @@ Every command exits with one of these codes. Scripts and CI can tell a failure o
 | 1 | Failed: I/O, a fault of the program itself, an output not written, a corrupt or incompatible store, a studio that is busy | `io`, `defect`, `output`, `corrupt`, `incompatible`, `busy` |
 | 2 | Usage: arguments, configuration, a query that does not parse, a revision, a name or a key that does not resolve, a page token whose answer changed; a step of `install` refused because a file of that name is not Mutation's | `usage`, `config`, `revision_unknown`, `branch_unknown`, `worktree_unknown`, `name_invalid`, `not_a_repository`, `key_unknown`, `key_ambiguous`, `query_syntax`, `query_unknown`, `query_unsupported`, `query_type`, `stale_continuation`, `conflict` |
 | 3 | A rule is broken: `query metrics --judge` (or a bound given to `query metrics`), `query review`, the pre-push hook | `findings` |
-| 4 | Incomplete: an answer that is not exact under `--exact`, a build that left files out (each named with its reason), a bound that cut an answer, `--no-index` past what is stored, `context` past its budget | `inexact`, `not_indexed`, `over_budget`, `incomplete` |
+| 4 | Incomplete: under `--exact`, an answer that is not exact or that `--rows` cut; a build that left files out (each named with its reason); `--no-index` past what is stored; a target of `context` larger than its budget. Without `--exact` a partial answer exits 0 and says `partial`, and so does a `context` that left code out to fit (`partial: budget`) | `inexact`, `not_indexed`, `over_budget`, `incomplete` |
 | 130 | Interrupted (Ctrl-C); the message names the phase reached | `interrupted` |
 
 When several apply, the first of 2, 1, 130, 3, 4 is the exit code.
